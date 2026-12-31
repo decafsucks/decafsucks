@@ -1,0 +1,22 @@
+<% content_for :title, "Recent notes" %>
+
+<h1>Recent notes</h1>
+
+<% if notes.any? %>
+  <%= render "notes/list", notes: %>
+
+  <% if notes.prev_page || notes.next_page %>
+    <nav aria-label="Pages of notes" class="inline-list">
+      <% if (number = notes.prev_page) %>
+        <a href="<%= number == 1 ? routes.path(:notes) : routes.path(:notes, page: number) %>" rel="prev">Newer notes</a>
+      <% end %>
+      <% if (number = notes.next_page) %>
+        <a href="<%= routes.path(:notes, page: number) %>" rel="next">Older notes</a>
+      <% end %>
+    </nav>
+  <% end %>
+<% elsif notes.current_page == 1 %>
+  <p>No notes yet.</p>
+<% else %>
+  <p>There are no notes on this page. <a href="<%= routes.path(:notes) %>">See the newest notes</a>.</p>
+<% end %>

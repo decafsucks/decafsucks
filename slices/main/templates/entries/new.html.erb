@@ -1,0 +1,21 @@
+<% if cafe %>
+  <h1>Log <%= cafe.name %></h1>
+<% else %>
+  <h1>Log a cafe</h1>
+<% end %>
+
+<% if cafe&.closed? %>
+  <p role="alert">This cafe has closed, so it cannot take new entries.</p>
+  <p><a href="<%= routes.path(:cafe, id: cafe.id) %>">Back to <%= cafe.name %></a></p>
+<% else %>
+  <%= render "shared/places_unavailable" if places_unavailable %>
+  <%= render "shared/base_errors", messages: errors.base %>
+
+  <%= form_for(cafe ? routes.path(:cafe_entries, cafe_id: cafe.id) : routes.path(:entries), values:) do |f| %>
+    <% unless cafe %>
+      <%= render "entries/cafe_fields", f:, errors: %>
+    <% end %>
+
+    <%= render "entries/fields", f:, errors:, cafe:, default_today:, submit: "Save entry" %>
+  <% end %>
+<% end %>

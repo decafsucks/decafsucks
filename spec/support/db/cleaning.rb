@@ -31,7 +31,13 @@ RSpec.configure do |config|
   end
 
   config.prepend_before :each, :db do |example|
-    strategy = example.metadata[:js] ? :truncation : :transaction
+    # Use `:truncation` for examples that commit data across more than one connection.
+    strategy =
+      if example.metadata[:js] || example.metadata[:truncation]
+        [:truncation, except: skip_cleaning_tables]
+      else
+        :transaction
+      end
 
     all_databases.call.each do |db|
       DatabaseCleaner[:sequel, db: db].strategy = strategy

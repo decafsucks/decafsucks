@@ -1,0 +1,45 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://us1.locationiq.com/v1/search?accept-language=en&addressdetails=1&format=json&key=<LOCATION_IQ_API_KEY>&matchquality=1&q=zzxqvkj+qwpzzx+918273
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Decaf Sucks (https://github.com/decafsucks/decafsucks)
+  response:
+    status:
+      code: 404
+      message: Not Found
+    headers:
+      date:
+      - Thu, 24 Dec 2026 05:00:27 GMT
+      content-type:
+      - application/json; charset=UTF-8
+      transfer-encoding:
+      - chunked
+      connection:
+      - keep-alive
+      server:
+      - cloudflare
+      x-powered-by:
+      - LocationIQ
+      access-control-allow-origin:
+      - "*"
+      nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      cf-cache-status:
+      - DYNAMIC
+      report-to:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=7Nn8a6YTW8L43ofTIM6jNbrE5QkmJ3v%2Bal6d%2FHDkkh2MtTp0mqtpB5bYbjO%2BLAecbB1gljrMXZmo0udMaOBgFG4oAhkssqSYmkadWsgVMdEwJQhYOSjcz9xOK7rXxquIVUYVH9gd1xdqsH7DthYPPw%3D%3D"}]}'
+      content-encoding:
+      - gzip
+      cf-ray:
+      - a6ed0adc6e335bf2-SYD
+    body:
+      encoding: UTF-8
+      string: '{"error":"Unable to geocode"}'
+  recorded_at: Thu, 24 Dec 2026 05:00:27 GMT
+recorded_with: VCR 6.4.0

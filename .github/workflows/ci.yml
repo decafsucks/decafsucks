@@ -35,6 +35,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The browser specs (tagged `:js`) run in headless Chrome through Cuprite. GitHub's Ubuntu
+      # runners come with Google Chrome; this step installs a known version and tells Ferrum
+      # where it is.
+      - uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+      - name: Point Ferrum at Chrome
+        run: echo "BROWSER_PATH=${{ steps.setup-chrome.outputs.chrome-path }}" >> "$GITHUB_ENV"
       - name: Put binstubs on PATH
         run: echo "$PWD/bin" >> "$GITHUB_PATH"
       - name: Start Postgres
@@ -48,4 +55,5 @@ jobs:
           HANAMI_ENV=test bundle exec hanami db migrate --no-dump
           bundle exec rake tailwind:compile
           bundle exec hanami assets compile
+          npx tsc --noEmit -p .
           bundle exec rake

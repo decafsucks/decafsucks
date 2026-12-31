@@ -1,53 +1,75 @@
-<div class="max-w-4xl mx-auto p-4">
-  <h1 class="text-3xl font-bold mb-6"><%= cafe.name %></h1>
+<% content_for :title, cafe.name %>
+<% content_for :description, "#{cafe.address}. #{cafe.totals.join(", ")}." %>
 
-  <%# TODO: extract defo map args into part or scope %>
-  <div
-    data-defo-cafe-map='{"lat": <%= cafe.lat %>, "lng": <%= cafe.lng %>, "name": "<%= cafe.name %>"}'
-    class="h-96 w-full rounded-lg shadow-lg mb-6">
-  </div>
+<h1><%= cafe.name %></h1>
 
-  <div class="flex items-center gap-4 mb-6">
-    <% if signed_in? %>
-      <% if liked %>
-        <%= form_for(routes.path(:cafe_like, cafe_id: cafe.id), method: :delete) do |f| %>
-          <%= f.submit "♥ Liked" %>
-        <% end %>
-      <% else %>
-        <%= form_for(routes.path(:cafe_like, cafe_id: cafe.id)) do |f| %>
-          <%= f.submit "♡ Like" %>
-        <% end %>
+<% if cafe.closed? %>
+  <p><strong>This cafe has closed.</strong></p>
+<% end %>
+
+<p><%= cafe.address %></p>
+
+<%= scope(:map, pins: [cafe.map_pin]).render("shared/map") %>
+
+<p><a href="<%= cafe.maps_url %>">Open in a map</a></p>
+
+<ul aria-label="Totals" class="inline-list meta" data-testid="cafe-totals">
+  <% cafe.totals.each do |total| %>
+    <li data-testid="cafe-total"><%= total %></li>
+  <% end %>
+</ul>
+
+<% if history&.count&.positive? %>
+  <section aria-label="Your log for this cafe" class="stack">
+    <p>
+      You have logged this cafe <%= (history.count == 1) ? "once" : "#{history.count} times" %>.
+      <% if history.last_visited_on %>
+        Last visit: <time datetime="<%= history.last_visited_on.iso8601 %>"><%= history.last_visited_on.strftime("%-d %B %Y") %></time>.
       <% end %>
-    <% end %>
-    <span><%= likes_count %> <%= (likes_count == 1) ? "like" : "likes" %></span>
-  </div>
+    </p>
 
-  <p class="mb-6">
-    <a href="<%= routes.path(:new_cafe_review, cafe_id: cafe.id) %>">Write a review</a>
-  </p>
-
-  <section>
-    <h2 class="text-2xl font-bold mb-4">Reviews</h2>
-    <% if reviews.empty? %>
-      <p>No reviews yet.</p>
-    <% else %>
-      <ul class="space-y-4">
-        <% reviews.each do |review| %>
-          <li class="border-b pb-2">
-            <p><%= review.body %></p>
-            <% if review.visited_on || !review.good_cup.nil? %>
-              <div class="text-sm text-gray-500">
-                <% if review.visited_on %>
-                  Visited <%= review.visited_on %>
-                <% end %>
-                <% unless review.good_cup.nil? %>
-                  <span><%= review.good_cup ? "👍 good cup" : "👎 bad cup" %></span>
-                <% end %>
-              </div>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
+    <%# Each button saves the reckon. The one that is pressed is the reckon now. %>
+    <%= form_for(routes.path(:cafe_reckon, cafe_id: cafe.id), method: :patch) do |f| %>
+      <fieldset class="button-row equal-widths">
+        <legend>What do you reckon?</legend>
+        <button name="reckon" value="recommend" class="button-secondary" aria-pressed="<%= reckon == "recommend" %>"><%= reckon_text("recommend") %></button>
+        <button name="reckon" value="" class="button-secondary button-neutral" aria-pressed="<%= reckon.nil? %>"><%= reckon_text(nil) %></button>
+        <button name="reckon" value="avoid" class="button-secondary" aria-pressed="<%= reckon == "avoid" %>"><%= reckon_text("avoid") %></button>
+      </fieldset>
     <% end %>
   </section>
-</div>
+<% end %>
+
+<% unless cafe.closed? %>
+  <p><a href="<%= routes.path(:new_cafe_entry, cafe_id: cafe.id) %>">Log this cafe</a></p>
+<% end %>
+
+<section>
+  <h2>Notes</h2>
+  <% if entries.empty? %>
+    <p>No notes yet.</p>
+  <% else %>
+    <ul class="item-list">
+      <% entries.each do |entry| %>
+        <li>
+          <article data-testid="note">
+            <p data-testid="note-text"><%= entry.note %></p>
+            <p class="meta">
+              By <a href="<%= routes.path(:user, id: entry.user.id) %>"><%= entry.user.name %></a>
+              · <%= render "entries/details", entry: %>
+            </p>
+            <p><%= render "entries/edit_link", entry:, cafe: %></p>
+          </article>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%# People whose entries here have no note get this one line, and no place in the list. %>
+  <% unless also_logged_by.empty? %>
+    <p class="meta">
+      <%= entries.empty? ? "Logged by" : "Also logged by" %>
+      <% also_logged_by.first(3).each_with_index do |user, index| %><%= ", " if index.positive? %><a href="<%= routes.path(:user, id: user.id) %>"><%= user.name %></a><% end %><% if also_logged_by.length > 3 %>, and <%= also_logged_by.length - 3 %> more<% end %>.
+    </p>
+  <% end %>
+</section>

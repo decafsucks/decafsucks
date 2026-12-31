@@ -1,7 +1,13 @@
 import type { Views } from "@icelab/defo";
 
-import { cafeMapViewFn } from "./cafe-map";
+import { cafeLocationViewFn } from "./cafe-location";
+import { mapViewFn } from "./map";
+import { useLocationViewFn } from "./use-location";
+import { visitDateViewFn } from "./visit-date";
 
 export const views: Views = {
-  cafeMap: cafeMapViewFn,
+  cafeLocation: cafeLocationViewFn,
+  map: mapViewFn,
+  useLocation: useLocationViewFn,
+  visitDate: visitDateViewFn,
 };

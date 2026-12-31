@@ -1,0 +1,8 @@
+<form action="<%= routes.path(:cafes) %>" method="get" role="search" class="search-form">
+  <div class="field">
+    <label for="near">Place or address</label>
+    <input type="search" id="near" name="near" value="<%= near %>">
+  </div>
+  <button type="submit">Search</button>
+  <%= render "shared/use_location" %>
+</form>

@@ -91,7 +91,8 @@ module Main
       # app (which obviously doesn't exist) and raises an Errno::ENOENT error.
       template_opts layout: nil
 
-      # Customize UI copy. Prefer "sign in/out" phrasing, and sentence case over title case.
+      # Customize UI copy, including flash messages and emails. Say "sign in", "sign out", "sign
+      # up", and "email" (not "login" or "create account"), and use sentence case over title case.
       #
       # Base
       unverified_account_message "unverified account, please verify before signing in"
@@ -105,22 +106,87 @@ module Main
       login_form_footer_links_heading %(<h2 class="rodauth-login-form-footer-links-heading">Other options</h2>)
       login_label "Email"
       login_notice_flash "You have been signed in"
+      login_page_title "Sign in"
       no_matching_login_message "no matching account"
 
       # Logout
       logout_notice_flash "You have been signed out"
       logout_button "Sign out"
+      logout_page_title "Sign out"
+
+      # Login and password requirements
+      already_an_account_with_this_login_message "already an account with this email"
+      login_does_not_meet_requirements_message do
+        "invalid email#{", #{login_requirement_message}" if login_requirement_message}"
+      end
 
       # Create account
+      create_account_button "Sign up"
+      create_account_error_flash "There was an error signing up"
       create_account_link_text "Sign up"
+      create_account_page_title "Sign up"
 
       # Verify account
+      attempt_to_create_unverified_account_error_flash "The account you tried to sign up with is currently awaiting verification"
+      attempt_to_login_to_unverified_account_error_flash "The account you tried to sign in with is currently awaiting verification"
+      resend_verify_account_page_title "Resend verification email"
+      verify_account_button "Verify account"
+      verify_account_email_subject "Verify your account"
+      verify_account_email_body do
+        <<~EMAIL
+          Someone has signed up with this email address. If you did not sign up, please ignore this
+          message. If you signed up, please go to
+          #{verify_account_email_link}
+          to verify your account.
+        EMAIL
+      end
+      verify_account_page_title "Verify your account"
+      verify_account_resend_button "Send verification email again"
       verify_account_resend_link_text "Resend my account verification"
+
+      # Change login
+      change_login_button "Change email"
+      change_login_error_flash "There was an error changing your email"
+      change_login_page_title "Change email"
+      same_as_current_login_message "same as current email"
+
+      # Verify login change
+      change_login_needs_verification_notice_flash "An email has been sent to you with a link to verify your email change"
+      no_matching_verify_login_change_key_error_flash "There was an error verifying your email change: invalid verification key"
+      verify_login_change_button "Verify email change"
+      verify_login_change_duplicate_account_error_flash "Unable to change email as there is already an account with the new email"
+      verify_login_change_email_subject "Verify your new email"
+      verify_login_change_email_body do
+        <<~EMAIL
+          Someone with an account has asked to change their email to this email address:
+
+          Old email: #{verify_login_change_old_login}
+
+          New email: #{verify_login_change_new_login}
+
+          If you did not ask for this change, please ignore this message. If you asked for this
+          change, please go to
+          #{verify_login_change_email_link}
+          to verify it.
+        EMAIL
+      end
+      verify_login_change_error_flash "Unable to verify email change"
+      verify_login_change_notice_flash "Your email change has been verified"
+      verify_login_change_page_title "Verify your new email"
+
+      # Change password
+      change_password_button "Change password"
+      change_password_page_title "Change password"
+      new_password_label "New password"
+      password_changed_email_subject "Password changed"
 
       # Reset password
       reset_password_button "Reset password"
+      reset_password_email_subject "Reset your password"
+      reset_password_page_title "Reset password"
       reset_password_request_button "Send me a reset link"
       reset_password_request_link_text "Forgot password?"
+      reset_password_request_page_title "Forgot password"
     end
 
     route do |r|

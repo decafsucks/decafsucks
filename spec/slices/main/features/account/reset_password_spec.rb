@@ -13,9 +13,10 @@ RSpec.describe "Account / Reset password", :web, :db, :mail do
     fill_in "Email", with: "jane@example.com"
     click_on "Send me a reset link"
 
-    expect(last_mail).to be_delivered_to("jane@example.com").with_subject "Reset Password"
+    expect(last_mail).to be_delivered_to("jane@example.com").with_subject "Reset your password"
 
     visit extract_mail_link
+    expect(page).to have_css "h1", text: "Reset password"
     fill_in "Password", with: "new-password"
     click_on "Reset password"
 

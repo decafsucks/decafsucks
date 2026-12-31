@@ -1,0 +1,46 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://us1.locationiq.com/v1/search?accept-language=en&addressdetails=1&format=json&key=<LOCATION_IQ_API_KEY>&matchquality=1&q=Carlton%2C+Victoria%2C+Australia
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Decaf Sucks (https://github.com/decafsucks/decafsucks)
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      date:
+      - Thu, 24 Dec 2026 05:00:29 GMT
+      content-type:
+      - application/json; charset=UTF-8
+      transfer-encoding:
+      - chunked
+      connection:
+      - keep-alive
+      server:
+      - cloudflare
+      x-powered-by:
+      - LocationIQ
+      access-control-allow-origin:
+      - "*"
+      nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      cf-cache-status:
+      - DYNAMIC
+      report-to:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=hbHL7Wzv71bbp4R8OjP%2Fb%2B%2Bp9rV1IlFz%2BAZNxp99bnDiSlGm81Zcs7rXldwlJLtHTrlBKwOljYVrZwcKaW3zoYCIJlHqkWw9sDcBIRzuDBrKujXOS8onbWlEqBk3nxqA3Sa%2BO4I6VMhjDULlnABXzg%3D%3D"}]}'
+      content-encoding:
+      - gzip
+      cf-ray:
+      - a6ed0aed3be8e7e5-SYD
+    body:
+      encoding: UTF-8
+      string: '[{"place_id":"27320345","licence":"https:\/\/locationiq.com\/attribution","osm_type":"relation","osm_id":"2383224","lat":"-37.8004228","lon":"144.9684343","class":"boundary","type":"administrative","importance":0.4491022588632987,"display_name":"Carlton,
+        Victoria, Australia","address":{"suburb":"Carlton","state":"Victoria","country":"Australia","country_code":"au","town":"Carlton"},"boundingbox":["-37.8079100","-37.7922600","144.9584710","144.9757160"],"matchquality":{"matchcode":"exact","matchtype":"centroid","matchlevel":"neighbourhood"}}]'
+  recorded_at: Thu, 24 Dec 2026 05:00:30 GMT
+recorded_with: VCR 6.4.0

@@ -1,0 +1,47 @@
+<%#
+  The script puts these nodes into the panel as its direct children. Keep the map at the top level,
+  so that the script can keep the same map across updates, and defo can remove it.
+%>
+<% if error == :unavailable %>
+  <%= render "shared/places_unavailable" %>
+<% elsif error == :not_found %>
+  <p role="alert">We could not find that place. Check the spelling, or add the suburb or city.</p>
+<% elsif location %>
+  <%= scope(:map, pins: [location.map_pin], bounds: location.map_bounds, movable: true).render("shared/map") %>
+
+  <% if location.needs_point? %>
+    <p data-location-hint><strong>Drag the pin to the cafe</strong>, or click the map where it is. We found only a street or an area, not the cafe itself.</p>
+  <% else %>
+    <p>Address: <span data-location-address><%= location.label %></span></p>
+  <% end %>
+
+  <% if suggestions.any? %>
+    <section aria-label="Similar cafes nearby" data-testid="similar-cafes">
+      <p>Is it one of these? They are already on Decaf Sucks.</p>
+      <ul class="item-list">
+        <% suggestions.each do |cafe| %>
+          <li data-testid="similar-cafe">
+            <%# The name is plain text, so that a click cannot leave the form with the entry. %>
+            <p data-testid="similar-cafe-name"><%= cafe.name %>, <span class="meta"><%= cafe.address %></span></p>
+            <% if cafe.closed? %>
+              <p class="meta">(closed)</p>
+            <% else %>
+              <%# The script points the form at this cafe. The panel exists only with the script. %>
+              <p>
+                <button
+                  type="button"
+                  class="button-secondary"
+                  data-location-choose
+                  data-cafe-name="<%= cafe.name %>"
+                  data-cafe-address="<%= cafe.address %>"
+                  data-entry-path="<%= routes.path(:cafe_entries, cafe_id: cafe.id) %>"
+                  data-reckon="<%= reckons[cafe.id] %>"
+                >Choose this cafe</button>
+              </p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+<% end %>

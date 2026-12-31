@@ -1,0 +1,28 @@
+<ul class="item-list">
+  <% groups.each do |group| %>
+    <% entry = group.first %>
+    <% cafe = entry.cafe %>
+    <% if entry.note? %>
+      <li data-testid="log-item">
+        <article>
+          <h3><a href="<%= routes.path(:cafe, id: cafe.id) %>"><%= cafe.name %></a></h3>
+          <p><%= entry.note %></p>
+          <p class="meta"><%= render "entries/details", entry: %></p>
+          <p><%= render "entries/edit_link", entry:, cafe: %></p>
+        </article>
+      </li>
+    <% elsif group.length > 1 %>
+      <%# Entries with no note that follow each other for one cafe. The newest is first. %>
+      <li class="meta" data-testid="log-item">
+        <a href="<%= routes.path(:cafe, id: cafe.id) %>"><%= cafe.name %></a>
+        · <%= group.length %> visits, last <time datetime="<%= entry.date.iso8601 %>"><%= entry.date_text %></time>
+      </li>
+    <% else %>
+      <li class="meta" data-testid="log-item">
+        <a href="<%= routes.path(:entry, id: entry.id) %>"><time datetime="<%= entry.date.iso8601 %>"><%= entry.date_text %></time></a>
+        · <a href="<%= routes.path(:cafe, id: cafe.id) %>"><%= cafe.name %></a>
+        <%= render "entries/edit_link", entry:, cafe: %>
+      </li>
+    <% end %>
+  <% end %>
+</ul>

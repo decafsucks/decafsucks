@@ -3,46 +3,67 @@
 module Main
   module Repos
     class CafeRepo < Main::DB::Repo
-      # ~0.005 decimal degrees is roughly 500m at most latitudes
-      NEARBY_THRESHOLD = 0.005
+      # How far from a point to look for cafes, in metres.
+      NEAR_RADIUS = 5_000
 
-      def get(id)
-        cafes.by_pk(id).one!
-      end
+      # The most cafes to return from a search near a point.
+      NEAR_LIMIT = 50
 
-      def latest
-        cafes.order { created_at.desc }.to_a
-      end
-
-      def find_by_dmetaphone_near(name:, lat:, lng:)
-        cafes
-          .where(name_dmetaphone: Main::Cafes::Dmetaphone.of(name))
-          .where(Sequel.lit(
-            "ABS(lat - ?) < ? AND ABS(lng - ?) < ?",
-            lat, NEARBY_THRESHOLD,
-            lng, NEARBY_THRESHOLD
-          ))
-          .first
-      end
-
-      # Atomically returns the existing nearby phonetic match or inserts a new cafe.
+      # Returns the cafe with its totals (see `#with_totals`), in one query. It raises
+      # `ROM::TupleCountMismatchError` for an unknown cafe.
       #
-      # There's a possible race between the lookup and insert. The unique index on (name_dmetaphone,
-      # round(lat, 4), round(lng, 4)) means only one insert wins, and we re-read on conflict.
-      def find_or_create_near(name:, address:, lat:, lng:)
-        transaction do
-          existing = find_by_dmetaphone_near(name:, lat:, lng:)
-          return existing if existing
-
-          create(name:, address:, lat:, lng:)
-        end
-      rescue Sequel::UniqueConstraintViolation
-        find_by_dmetaphone_near(name:, lat:, lng:)
+      # @return [Main::Structs::Cafe]
+      def get(id)
+        with_totals(cafes.by_pk(id)).one!
       end
 
-      def create(attrs)
-        id = cafes.changeset(CreateChangeset, attrs).commit.fetch(:id)
-        cafes.by_pk(id).one!
+      # Returns the open cafes within `within` metres of a point, nearest first, and at most `limit`
+      # of them. Each has its `distance` in metres and its totals (see `#with_totals`). It is one
+      # query, however many cafes it finds.
+      #
+      # @return [Array<Main::Structs::Cafe>]
+      def near(lat, lng, within: NEAR_RADIUS, limit: NEAR_LIMIT)
+        with_totals(
+          cafes
+            .not_closed
+            .near(lat, lng, within:)
+            .with_distance(lat, lng)
+        )
+          .limit(limit)
+          .to_a
+      end
+
+      # Returns the cafes that a user recommends, sorted by name.
+      #
+      # @return [Array<Main::Structs::Cafe>]
+      def recommended_by(user_id)
+        cafes
+          .where(id: reckons.recommending.where(user_id:).select(:cafe_id).dataset)
+          .order(:name)
+          .to_a
+      end
+
+      private
+
+      # Adds a `note_count`, `recommend_count`, and `avoid_count` to each cafe, as subquery columns,
+      # so they need no query per cafe. The first counts the entries that have a note. The other
+      # two count the people with each reckon on the cafe.
+      def with_totals(relation)
+        relation.select_append(
+          count_per_cafe(entries.noted, as: :note_count),
+          count_per_cafe(reckons.recommending, as: :recommend_count),
+          count_per_cafe(reckons.avoiding, as: :avoid_count)
+        )
+      end
+
+      # A subquery column that counts the given relation's rows for each cafe.
+      def count_per_cafe(relation, as:)
+        relation
+          .where(relation[:cafe_id].qualified.is(cafes[:id].qualified))
+          .unordered
+          .select { integer.count(id).as(as) }
+          .query
+          .as(as)
       end
     end
   end

@@ -17,18 +17,18 @@ module Classic
       classic_reviews: "relations.reviews",
       classic_login_accounts: "relations.login_accounts",
       gateway: "db.gateway",
-      destination_cafes: "main.relations.cafes",
-      destination_users: "main.relations.users",
-      destination_reviews: "main.relations.reviews",
-      destination_likes: "main.relations.likes"
+      destination_cafes: "app.relations.cafes",
+      destination_users: "app.relations.users",
+      destination_entries: "app.relations.entries",
+      destination_reckons: "app.relations.reckons"
     ]
 
     # New app records start here; all imported classic IDs are lower.
     NEW_ID_START = 10_000
 
-    # Destination tables whose identity sequences are pushed above the classic id range. Likes are
+    # Destination tables whose identity sequences are pushed above the classic id range. Reckons are
     # excluded: they carry no preserved classic id, so they use fresh sequence ids from the start.
-    RESET_TABLES = %i[cafes users reviews].freeze
+    RESET_TABLES = %i[cafes users entries].freeze
 
     def call
       report = Report.new
@@ -77,18 +77,25 @@ module Classic
       end
     end
 
-    # A classic review with a rating this high or above seeds a like for its (user, cafe).
-    LIKE_RATING_THRESHOLD = 7
+    # A classic review with a rating this high or above gives its author a "recommend" reckon on the
+    # cafe.
+    RECOMMEND_RATING_THRESHOLD = 7
 
-    # A classic review with a rating this low or below is imported as a bad-cup review.
-    BAD_CUP_RATING_THRESHOLD = 3
+    # A classic review with a rating this low or below gives its author an "avoid" reckon on the cafe.
+    AVOID_RATING_THRESHOLD = 3
 
+    # Imports each classic review as an undated entry with a note, and gives its author a reckon on
+    # the cafe from its rating.
+    #
+    # The reviews go newest first, and a reckon is only added when the author has none for the cafe.
+    # So when one person reviewed a cafe more than once, their newest review with a clear rating
+    # gives the reckon.
     def import_reviews(report)
-      existing = id_set(destination_reviews)
+      existing = id_set(destination_entries)
       cafe_ids = id_set(destination_cafes)
       user_ids = id_set(destination_users)
 
-      classic_reviews.dataset.each do |review|
+      classic_reviews.dataset.reverse(:created_at, :id).each do |review|
         id = review[:id]
         next report.already(:reviews) if existing.include?(id)
 
@@ -98,27 +105,31 @@ module Classic
         unless user_ids.include?(review[:user_id])
           next report.skip(:reviews, id, "reviewer not imported")
         end
-        if review[:body].nil?
-          next report.skip(:reviews, id, "missing body")
+        if review[:body].to_s.strip.empty?
+          next report.skip(:reviews, id, "missing or blank body")
         end
         if review[:created_at].nil?
           next report.skip(:reviews, id, "missing created_at")
         end
 
-        record(report, :reviews, id) { destination_reviews.upsert(review_tuple(review)) }
+        record(report, :reviews, id) { destination_entries.upsert(entry_tuple(review)) }
 
-        seed_like(review) if review[:rating] && review[:rating] >= LIKE_RATING_THRESHOLD
+        seed_reckon(review)
       end
     end
 
-    # Records a like for the review's (user, cafe).
+    # Records a reckon for the review's (user, cafe), when its rating is clear enough to give one.
     #
-    # This is idempotent. The unique index means a second highly-rated review from the same user for
-    # the same cafe is swallowed as ON CONFLICT DO NOTHING.
-    def seed_like(review)
-      destination_likes.upsert(
+    # This is idempotent. The unique index means a second reckon from the same user for the same cafe
+    # is swallowed as ON CONFLICT DO NOTHING.
+    def seed_reckon(review)
+      value = reckon_for(review[:rating])
+      return unless value
+
+      destination_reckons.upsert(
         user_id: review[:user_id],
         cafe_id: review[:house_id],
+        value:,
         created_at: review[:created_at]
       )
     end
@@ -137,7 +148,7 @@ module Classic
       {
         id: house[:id],
         name: house[:name],
-        name_dmetaphone: Main::Cafes::Dmetaphone.of(house[:name]),
+        name_dmetaphone: Core::Cafes::Dmetaphone.of(house[:name]),
         address: house[:address],
         lat: house[:lat],
         lng: house[:lng],
@@ -155,24 +166,24 @@ module Classic
       }
     end
 
-    def review_tuple(review)
+    def entry_tuple(review)
       {
         id: review[:id],
         user_id: review[:user_id],
         cafe_id: review[:house_id],
-        body: review[:body],
-        good_cup: good_cup_for(review[:rating]),
+        note: review[:body],
         created_at: review[:created_at]
       }
     end
 
-    # Translates a 1-10 classic rating into a visit's good_cup state.
+    # Translates a 1-10 classic rating into a reckon.
     #
-    # A high rating means a good cup, a low rating bad cup. In between means we leave it nil.
-    def good_cup_for(rating)
+    # A high rating recommends the cafe, and a low rating says to avoid it. In between, there is no
+    # reckon.
+    def reckon_for(rating)
       return nil if rating.nil?
-      return true if rating >= LIKE_RATING_THRESHOLD
-      return false if rating <= BAD_CUP_RATING_THRESHOLD
+      return "recommend" if rating >= RECOMMEND_RATING_THRESHOLD
+      return "avoid" if rating <= AVOID_RATING_THRESHOLD
 
       nil
     end

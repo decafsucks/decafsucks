@@ -1,0 +1,15 @@
+<ul class="item-list">
+  <% notes.each do |entry| %>
+    <li>
+      <article data-testid="note">
+        <h3 data-testid="note-cafe"><a href="<%= routes.path(:cafe, id: entry.cafe.id) %>"><%= entry.cafe.name %></a></h3>
+        <p data-testid="note-text"><%= entry.note %></p>
+        <p class="meta">
+          By <a href="<%= routes.path(:user, id: entry.user.id) %>"><%= entry.user.name %></a>
+          · <%= render "entries/details", entry: %>
+        </p>
+        <p><%= render "entries/edit_link", entry:, cafe: entry.cafe %></p>
+      </article>
+    </li>
+  <% end %>
+</ul>

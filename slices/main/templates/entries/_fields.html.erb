@@ -1,0 +1,34 @@
+<div class="field">
+  <%= f.label "When did you go?", for: "visited_on" %>
+  <p id="visited-on-hint" class="hint">Not sure of the date? Leave it undated.</p>
+  <div data-defo-visit-date="<%= {defaultToday: default_today}.to_json %>" class="button-row">
+    <%= f.date_field "visited_on", "aria-describedby": "visited-on-hint" %>
+    <%# The script shows these buttons. Without it, people use the date field alone. %>
+    <button type="button" class="button-secondary" data-visit-date-today hidden>Today</button>
+    <button type="button" class="button-secondary" data-visit-date-clear hidden>Undated</button>
+  </div>
+  <%= render "shared/field_errors", messages: errors.on(:visited_on) %>
+</div>
+
+<div class="field" data-testid="note-field">
+  <%= f.label "Note", for: "note" %>
+  <p id="note-hint" class="hint">Optional when there is a date. A few words help people the most.</p>
+  <%= f.text_area "note", rows: 6, "aria-describedby": "note-hint" %>
+  <%= render "shared/field_errors", messages: errors.on(:note) %>
+</div>
+
+<fieldset aria-describedby="reckon-hint">
+  <legend>What do you reckon about <%= cafe ? cafe.name : "this cafe" %>?</legend>
+  <p id="reckon-hint" class="hint">Optional. You can change it at any time.</p>
+  <%# Radio buttons that look like a row of buttons. The checked one stands out. %>
+  <div class="choice-row equal-widths">
+    <label><%= f.radio_button "reckon", "recommend" %> <%= reckon_text("recommend") %></label>
+    <label class="choice-neutral"><%= f.radio_button "reckon", "" %> <%= reckon_text(nil) %></label>
+    <label><%= f.radio_button "reckon", "avoid" %> <%= reckon_text("avoid") %></label>
+  </div>
+  <%= render "shared/field_errors", messages: errors.on(:reckon) %>
+</fieldset>
+
+<div class="form-actions">
+  <%= f.submit(submit) %>
+</div>

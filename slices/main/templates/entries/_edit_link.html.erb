@@ -1,0 +1,5 @@
+<%# A link to the edit form, for the entry's author only. The link shows "Edit". The rest of its
+    text is for screen readers, so that each link in a list has its own name. %>
+<% if entry.written_by?(current_user) %>
+  <a href="<%= routes.path(:edit_entry, id: entry.id) %>">Edit<span class="sr-only"> your entry for <%= cafe.name %>, <%= entry.date_text %></span></a>
+<% end %>

@@ -7,11 +7,18 @@ module Decafsucks
 
       root to: "home.show"
 
-      resources :cafes, only: %i[show] do
-        resources :reviews, only: %i[new create]
-        resource :like, only: %i[create destroy]
+      get "/notes", to: "notes.index", as: :notes
+
+      resources :cafes, only: %i[index show] do
+        resources :entries, only: %i[new create]
+        resource :reckon, only: %i[update]
       end
-      resources :reviews, only: %i[new create]
+
+      resources :entries, only: %i[new create show edit update destroy]
+      # The location panel on the entry form for a new cafe: an HTML fragment for its script.
+      get "/entries/location", to: "entries.location", as: :entry_location
+
+      resources :users, only: %i[show]
       resource :account, only: %i[show]
     end
   end

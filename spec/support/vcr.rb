@@ -31,12 +31,29 @@ RSpec.configure do |config|
   end
 end
 
+# VCR hooks into every Faraday connection once it is loaded. Turn it off for examples without
+# `:vcr`, so they can use Faraday's own test adapter.
+RSpec.configure do |config|
+  config.around(:each) do |example|
+    example.metadata[:vcr] ? example.run : VCR.turned_off { example.run }
+  end
+end
+
 # Activates VCR when the `:vcr` example metadata is given.
 #
 # It's important that this comes _after_ the RSpec configuration above, so that our `cassette_name`
 # logic can apply first.
+#
+# Cassettes are only played back by default. To record them again from the real services, set
+# `VCR_RECORD=1` along with real API keys.
 VCR.configure do |config|
   config.cassette_library_dir = "spec"
   config.hook_into :faraday
   config.configure_rspec_metadata!
+  config.default_cassette_options = {record: ENV["VCR_RECORD"] ? :all : :none}
+
+  # Keep API keys out of the cassettes.
+  config.filter_sensitive_data("<LOCATION_IQ_API_KEY>") {
+    Geocoding::Slice["settings"].location_iq_api_key
+  }
 end

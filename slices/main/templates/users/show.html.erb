@@ -1,0 +1,30 @@
+<% content_for :title, user.name %>
+<% content_for :description, "#{user.name}'s coffee log on Decaf Sucks." %>
+
+<h1><%= user.name %></h1>
+
+<section data-testid="log">
+  <h2>Log</h2>
+  <% if entries.empty? %>
+    <p>No entries yet.</p>
+  <% else %>
+    <%# Your own log is not folded, so that each entry has its own "Edit" link. %>
+    <%= scope(:log, entries:, fold: !current_user?(user)).render("users/log") %>
+  <% end %>
+</section>
+
+<section data-testid="recommended-cafes">
+  <h2>Recommended cafes</h2>
+  <% if recommended_cafes.empty? %>
+    <p>None yet.</p>
+  <% else %>
+    <ul class="item-list">
+      <% recommended_cafes.each do |cafe| %>
+        <li data-testid="recommended-cafe">
+          <a href="<%= routes.path(:cafe, id: cafe.id) %>"><%= cafe.name %></a>
+          <% if cafe.closed? %><span class="meta">(closed)</span><% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

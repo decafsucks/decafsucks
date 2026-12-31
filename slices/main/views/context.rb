@@ -4,28 +4,32 @@
 module Main
   module Views
     class Context < Hanami::View::Context
-      include Deps["repos.user_repo"]
+      include Deps[find_current_user: "auth.current_user"]
+
+      # The tile source for maps: a Leaflet URL template and credit line (shown as HTML).
+      MAP_TILES = {
+        url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }.freeze
 
       def signed_in?
         !current_user.nil?
       end
 
       def current_user
-        return @current_user if instance_variable_defined?(:@current_user)
+        find_current_user.call(request.env)
+      end
 
-        # Order matters here:
-        # - `logged_in?` ensures a session id (`account_from_session` raises otherwise).
-        # - `account_from_session` loads the account `account_id` needs, and returns nil for a
-        #   since-removed account, avoiding a crash for stale sessions.
-        @current_user =
-          if rodauth.logged_in? && rodauth.account_from_session
-            user_repo.get_for_account(rodauth.account_id)
-          end
+      # Returns true if the user is the signed-in user.
+      def current_user?(user)
+        signed_in? && current_user.id == user.id
       end
 
       def rodauth
         request.env["rodauth"]
       end
+
+      def map_tiles = MAP_TILES
     end
   end
 end

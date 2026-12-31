@@ -4,6 +4,7 @@
 require "capybara/rspec"
 require_relative "web/matchers"
 require_relative "web/helpers"
+require_relative "web/selectors"
 
 Capybara.app = Hanami.app
 Capybara.server = :puma, {Silent: true}

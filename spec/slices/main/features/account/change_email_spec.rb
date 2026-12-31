@@ -16,21 +16,22 @@ RSpec.describe "Account / Change email", :web, :db, :mail do
     within("main") { click_on "Sign in" }
 
     visit "/account/change-email"
+    expect(page).to have_css "h1", text: "Change email"
     fill_in "Email", with: "jane-new@example.com"
     fill_in "Password", with: "password123"
-    click_on "Change Login" # FIXME fix label
+    click_on "Change email"
 
     expect(page).to have_flash_message(
-      "An email has been sent to you with a link to verify your login change",
+      "An email has been sent to you with a link to verify your email change",
       type: :notice
     )
 
-    expect(last_mail).to be_delivered_to("jane-new@example.com").with_subject "Verify Login Change"
+    expect(last_mail).to be_delivered_to("jane-new@example.com").with_subject "Verify your new email"
 
     visit extract_mail_link
-    click_on "Verify Login Change"
+    click_on "Verify email change"
 
-    expect(page).to have_flash_message "Your login change has been verified", type: :notice
+    expect(page).to have_flash_message "Your email change has been verified", type: :notice
 
     visit "/sign-out"
     within("main") { click_on "Sign out" }

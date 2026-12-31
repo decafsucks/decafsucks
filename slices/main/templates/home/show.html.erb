@@ -1,7 +1,17 @@
-<h2>Cafes</h2>
+<h1>Find a good coffee</h1>
 
-<% cafes.each do |cafe| %>
-  <div>
-    <%= link_to cafe.name, routes.path(:cafe, id: cafe.id) %>
-  </div>
-<% end %>
+<%= render "cafes/search_form", near: nil %>
+
+<section>
+  <h2>Recent notes</h2>
+
+  <% if notes.none? %>
+    <p>No notes yet.</p>
+  <% else %>
+    <%= render "notes/list", notes: %>
+  <% end %>
+
+  <% if notes.next_page %>
+    <p><a href="<%= routes.path(:notes) %>">More recent notes</a></p>
+  <% end %>
+</section>

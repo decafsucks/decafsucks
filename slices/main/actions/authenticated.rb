@@ -19,7 +19,7 @@ module Main
       # @see #actor
       Actor = Data.define(:user, :account_id)
 
-      include Deps["repos.user_repo"]
+      include Deps[find_current_user: "auth.current_user"]
 
       before :require_authentication
 
@@ -32,7 +32,7 @@ module Main
 
         request.env[ACTOR_REQUEST_KEY] = Actor.new(
           account_id: rodauth.account_id,
-          user: user_repo.get_for_account(rodauth.account_id)
+          user: find_current_user.call(request.env)
         )
       end
 
