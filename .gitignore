@@ -14,6 +14,7 @@
 # Compiled assets
 public/*
 !public/404.html
+!public/422.html
 !public/500.html
 
 # Data for docker-run services

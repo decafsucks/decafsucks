@@ -2,9 +2,10 @@
 
 module Decafsucks
   class Routes < Hanami::Routes
-    slice :main, at: "/" do
-      use Main::AuthenticationApp
+    # Serves the authentication pages, such as "/sign-in" and "/sign-up".
+    use Main::AuthenticationApp
 
+    slice :main, at: "/" do
       root to: "home.show"
 
       get "/notes", to: "notes.index", as: :notes
