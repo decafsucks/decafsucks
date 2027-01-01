@@ -6,7 +6,7 @@ module Main
       class Index < Main::View
         include Deps["repos.entry_repo"]
 
-        decorate :notes, as: :entry_page do |number:|
+        decorate :notes, as: Parts::Page.of(:entry) do |number:|
           entry_repo.latest_noted(page: number)
         end
       end

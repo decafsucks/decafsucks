@@ -18,6 +18,7 @@ module Core
     export %w[
       cafes.locate
       cafes.find_matches
+      cafes.operations.update
       reckons.operations.update
       entries.operations.create
       entries.operations.create_with_cafe

@@ -8,7 +8,17 @@ module Main
     # Use the app's relations (see `app/relations/`). This slice has its own repos and structs.
     config.db.import_from_parent = true
 
-    import from: :core
+    # Import only the `core` components that this slice uses. Some `core` components are only for
+    # the `admin` slice. `spec/slices/main/slice_spec.rb` checks that this slice cannot resolve them.
+    import keys: %w[
+      cafes.locate
+      cafes.find_matches
+      reckons.operations.update
+      entries.operations.create
+      entries.operations.create_with_cafe
+      entries.operations.update
+      entries.operations.delete
+    ], from: :core
     import keys: ["locate"], from: :geocoding
   end
 end

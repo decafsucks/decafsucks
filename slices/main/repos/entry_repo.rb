@@ -3,6 +3,9 @@
 module Main
   module Repos
     class EntryRepo < Main::DB::Repo
+      # The number of notes on one page of `#latest_noted`.
+      PER_PAGE = 20
+
       # A user's entries for one cafe, in short: how many there are, and the date of the last visit
       # (nil when no entry has a date).
       History = Data.define(:count, :last_visited_on)
@@ -55,7 +58,7 @@ module Main
       # entry comes first.
       #
       # @return [Decafsucks::DB::Page<Main::Structs::Entry>]
-      def latest_noted(page: 1, per_page: 20)
+      def latest_noted(page: 1, per_page: PER_PAGE)
         Decafsucks::DB::Page.from(
           with_reckon(entries.noted)
             .order { [created_at.desc, id.desc] }

@@ -249,6 +249,7 @@ CREATE TABLE public.users (
     id integer NOT NULL,
     account_id integer,
     name text NOT NULL,
+    admin boolean DEFAULT false NOT NULL,
     created_at timestamp without time zone DEFAULT (now() AT TIME ZONE 'utc'::text) NOT NULL
 );
 

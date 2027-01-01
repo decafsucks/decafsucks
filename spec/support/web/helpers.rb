@@ -9,21 +9,30 @@ module Test
 
       # Creates a verified account, and signs in with it through the sign-in form. Returns the
       # account's user. It waits for the signed-in page, so that a browser spec can go on at once.
-      def sign_in(email: "jane@example.com")
+      #
+      # Pass `admin: true` to make the user an admin.
+      def sign_in(email: "jane@example.com", admin: false)
         account = factory[
           :account,
           :verified,
           email:,
           password_hash: BCrypt::Password.create(SIGN_IN_PASSWORD)
         ]
+        users = Main::Slice["relations.users"].where(account_id: account.id)
+        users.update(admin: true) if admin
 
         visit "/sign-in"
         fill_in "Email", with: email
         fill_in "Password", with: SIGN_IN_PASSWORD
         within("main") { click_on "Sign in" }
-        expect(page).to have_content("Signed in as")
+        expect(page).to have_no_current_path("/sign-in")
 
-        Main::Slice["relations.users"].where(account_id: account.id).one
+        users.one
+      end
+
+      # Opens the account menu in the site header. Its links are hidden until it is open.
+      def open_account_menu
+        find(".account-menu summary").click
       end
     end
   end

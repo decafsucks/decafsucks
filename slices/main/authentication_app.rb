@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "bcrypt"
 require "roda"
 require "rodauth"
 require "rodauth/hanami" # see lib/rodauth/hanami.rb
@@ -47,6 +48,12 @@ module Main
       db Main::Slice["db.gateway"].connection
       account_password_hash_column :password_hash
       use_database_authentication_functions? false
+
+      # Hash passwords at the cost that BCrypt is set to. This is BCrypt's default cost, unless
+      # something changes `BCrypt::Engine.cost`. The specs set it to the lowest cost, so that they
+      # run fast (see `spec/support/bcrypt.rb`). Rodauth's own default is a fixed cost, which it
+      # lowers only when `RACK_ENV` is "test", and this app does not set `RACK_ENV`.
+      password_hash_cost { BCrypt::Engine.cost }
 
       require_password_confirmation? false
       verify_account_set_password? false

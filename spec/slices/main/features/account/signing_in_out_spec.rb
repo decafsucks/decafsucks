@@ -36,6 +36,7 @@ RSpec.describe "Account / Signing in and out", :web, :db do
     visit "/sign-in"
     expect(current_path).to eq "/"
 
+    open_account_menu
     click_on "Sign out"
 
     expect(page).to have_flash_message "You have been signed out", type: :notice

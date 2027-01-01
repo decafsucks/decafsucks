@@ -6,8 +6,11 @@ module Main
       class Show < Main::View
         include Deps["repos.entry_repo"]
 
-        decorate :notes, as: :entry_page do
-          entry_repo.latest_noted(per_page: 10)
+        # The number of recent notes that the home page shows.
+        PER_PAGE = 10
+
+        decorate :notes, as: Parts::Page.of(:entry) do
+          entry_repo.latest_noted(per_page: PER_PAGE)
         end
       end
     end

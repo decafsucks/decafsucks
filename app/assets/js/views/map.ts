@@ -21,7 +21,8 @@ export type Pin = {
 type Bounds = { south: number; north: number; west: number; east: number };
 
 type Props = {
-  // The tile source from the app's settings. The attribution is HTML, as Leaflet expects.
+  // The tile source from the app's view context (see `app/views/context.rb`). The attribution is
+  // HTML, as Leaflet expects.
   tiles: { url: string; attribution: string };
   pins: Pin[];
   // An area to show, in place of fitting the map to the pins.
@@ -56,7 +57,7 @@ const popupContent = ({ label, url }: Pin): HTMLElement => {
   return content;
 };
 
-// About a centimetre. Points closer than this are the same point.
+// About a centimeter. Points closer than this are the same point.
 const samePoint = (a: L.LatLng, b: L.LatLng) =>
   Math.abs(a.lat - b.lat) < 1e-7 && Math.abs(a.lng - b.lng) < 1e-7;
 

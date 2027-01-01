@@ -108,6 +108,26 @@ RSpec.describe "Cafes / Show page", :web, :db do
     )
   end
 
+  specify "An admin sees a link to edit the cafe" do
+    cafe = factory[:cafe]
+    sign_in(admin: true)
+
+    visit "/cafes/#{cafe.id}"
+
+    expect(page).to have_link("Edit in admin", href: "/admin/cafes/#{cafe.id}/edit")
+  end
+
+  specify "Other people do not see the link to edit the cafe" do
+    cafe = factory[:cafe]
+
+    visit "/cafes/#{cafe.id}"
+    expect(page).to have_no_link("Edit in admin")
+
+    sign_in
+    visit "/cafes/#{cafe.id}"
+    expect(page).to have_no_link("Edit in admin")
+  end
+
   specify "Visiting an unknown cafe gives a 404 page" do
     visit "/cafes/0"
 

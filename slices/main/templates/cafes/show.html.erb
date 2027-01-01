@@ -13,6 +13,10 @@
 
 <p><a href="<%= cafe.maps_url %>">Open in a map</a></p>
 
+<% if admin? %>
+  <p><a href="<%= routes.path(:edit_admin_cafe, id: cafe.id) %>">Edit in admin</a></p>
+<% end %>
+
 <ul aria-label="Totals" class="inline-list meta" data-testid="cafe-totals">
   <% cafe.totals.each do |total| %>
     <li data-testid="cafe-total"><%= total %></li>

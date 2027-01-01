@@ -1,0 +1,16 @@
+<%#
+  Links to the newer and older pages of a list, when there are any.
+  `list` is a `Parts::Page`. `route` and `params` give the path of the list,
+  such as `:admin_cafes` and `{search:}`. `noun` names what the list holds, such as "cafes".
+  The link to the first page has no `page` param.
+%>
+<% if list.prev_page || list.next_page %>
+  <nav aria-label="Pages of <%= noun %>" class="inline-list">
+    <% if (number = list.prev_page) %>
+      <a href="<%= routes.path(route, **params, page: (number unless number == 1)) %>" rel="prev">Newer <%= noun %></a>
+    <% end %>
+    <% if (number = list.next_page) %>
+      <a href="<%= routes.path(route, **params, page: number) %>" rel="next">Older <%= noun %></a>
+    <% end %>
+  </nav>
+<% end %>
