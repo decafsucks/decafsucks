@@ -147,8 +147,22 @@ RSpec.describe "Entries / Adding a cafe by logging it", :web, :db, :container_st
     expect(cafes.count).to eq 0
   end
 
-  it "refuses an entry that resolves to a closed cafe, and keeps the input" do
-    factory[:cafe, name: "Seven Seeds", lat: -37.8017, lng: 144.9836, closed_at: Time.now]
+  it "adds a new cafe in place of a closed cafe" do
+    factory[:cafe, name: "Seven Seed", lat: -37.8016, lng: 144.9836, closed_at: Time.now]
+
+    write_entry(note: "Great coffee.")
+
+    expect(page).to have_flash_message "Entry saved.", type: :notice
+    expect(page).to have_no_content("This cafe has closed.")
+    expect(cafes.count).to eq 2
+  end
+
+  # `cafes.operations.resolve` matches only an open cafe. This stands in for an admin who closes the
+  # matched cafe before the entry is saved.
+  it "refuses the entry when the matched cafe has just closed" do
+    closed = factory[:cafe, name: "Seven Seeds", closed_at: Time.now]
+    resolved = Core::Cafes::Operations::Resolve::Resolved.new(cafe: closed, already_listed: true)
+    Core::Slice.container.stub("cafes.operations.resolve", instance_double(Core::Cafes::Operations::Resolve, call: Success(resolved)))
 
     write_entry(note: "Great coffee.")
 

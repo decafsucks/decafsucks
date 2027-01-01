@@ -10,6 +10,10 @@ module Admin
         # This cafe's pin for the `map` front-end view (see `Scopes::Map`).
         def map_pin = {**point, label: name}
 
+        # The name and the address, such as "Seven Seeds (114 Berkeley St)". It tells apart two
+        # cafes with the same name.
+        def name_with_address = "#{name} (#{address})"
+
         # The latitude and longitude, such as "-37.8136, 144.9631".
         def point_text = "#{lat.to_f}, #{lng.to_f}"
 
@@ -22,7 +26,7 @@ module Admin
         # The open or closed state in a few words, such as "Open" or "Closed 3 January 2027".
         def state_text = closed? ? "Closed #{closed_on_text}" : "Open"
 
-        # Only cafes from `CafeRepo#latest` have an `entry_count`.
+        # This works only for a cafe from a query that selects an `entry_count`.
         def entry_count_text
           case entry_count
           when 0 then "No entries"

@@ -10,7 +10,7 @@ module Geocoding
 
       # The time that is a number of seconds before now, by the database clock, so that it matches
       # the UTC default on `created_at`.
-      AGE_LIMIT_SQL = "(now() at time zone 'utc') - make_interval(secs => ?)"
+      AGE_LIMIT_SQL = "#{NOW_UTC_SQL} - make_interval(secs => ?)"
       private_constant :AGE_LIMIT_SQL
 
       # Restricts to entries younger than the given age.

@@ -3,6 +3,8 @@
 RSpec.describe Core::Cafes::Operations::Update, :db do
   subject(:update) { Core::Slice["cafes.operations.update"] }
 
+  let(:cafes) { Core::Slice["relations.cafes"] }
+
   # Melbourne. Here 0.001 degrees of latitude is about 111 metres.
   let(:lat) { -37.8136 }
   let(:lng) { 144.9631 }
@@ -32,7 +34,7 @@ RSpec.describe Core::Cafes::Operations::Update, :db do
     expect(result).to be_success
   end
 
-  # The unique index on `(name_dmetaphone, round(lat, 4), round(lng, 4))` would refuse these.
+  # The `cafes_name_dmetaphone_lat_lng_unique` index would refuse these.
   describe "a similar name at another cafe's rounded point" do
     let!(:other) { factory[:cafe, name: "Seven Seeds", lat: -37.81355, lng: 144.9631] }
 
@@ -52,6 +54,23 @@ RSpec.describe Core::Cafes::Operations::Update, :db do
 
     it "does not count the cafe itself" do
       result = update.call(input.merge(lat: "-37.81355", lng: "144.9631"), cafe_id: other.id)
+
+      expect(result).to be_success
+    end
+
+    # The index covers only open cafes.
+    it "allows it when the other cafe is closed" do
+      cafes.by_pk(other.id).update(closed_at: Time.now)
+
+      result = update.call(input.merge(lat: "-37.81355", lng: "144.9631"), cafe_id: cafe.id)
+
+      expect(result).to be_success
+    end
+
+    it "allows it for a closed cafe" do
+      closed = factory[:cafe, name: "Proud Mary", lat:, lng:, closed_at: Time.now]
+
+      result = update.call(input.merge(lat: "-37.81355", lng: "144.9631"), cafe_id: closed.id)
 
       expect(result).to be_success
     end

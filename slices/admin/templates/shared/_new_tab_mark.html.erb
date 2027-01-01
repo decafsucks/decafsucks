@@ -1,0 +1,10 @@
+<%#
+  Goes at the end of a link that opens in a new tab. Screen readers read the hidden text, not the
+  icon. Text outside the `svg` must not have spaces or line breaks, because they would show as a
+  space in the link. So this file does not end with a line break.
+-%>
+<svg class="new-tab-mark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M9.5 2.5h4v4"/>
+  <path d="M13.5 2.5 7.5 8.5"/>
+  <path d="M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/>
+</svg><span class="sr-only"> (opens in a new tab)</span>

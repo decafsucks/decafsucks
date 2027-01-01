@@ -13,8 +13,8 @@ module Core
       #    transaction, so a slow geocoder does not hold the transaction (and the cafe lock that
       #    {Cafes::Operations::Resolve} takes) open, and a failed entry does not roll back the
       #    geocoder's cache entries.
-      # 3. In one transaction, resolve the cafe (a nearby cafe with a similar name, or a new one)
-      #    and create the entry. If the entry fails, no new cafe is left behind.
+      # 3. In one transaction, resolve the cafe (a nearby open cafe with a similar name, or a new
+      #    one) and create the entry. If the entry fails, no new cafe is left behind.
       class CreateWithCafe < Core::Operation
         include Deps[
           contract: "entries.with_cafe_contract",
@@ -27,6 +27,10 @@ module Core
         # this entry (false).
         Posted = Data.define(:entry, :cafe, :already_listed)
 
+        # {Cafes::Operations::Resolve} matches only an open cafe. {Create} still fails with
+        # `Failure[:closed]` when an admin closes the matched cafe after the match and before the
+        # entry is saved.
+        #
         # @return [Success(Posted), Failure[:invalid, Hash], Failure[:location, :needs_point],
         #   Failure[:location, :not_found], Failure[:location, :unavailable], Failure[:closed]]
         def call(input, user_id:)

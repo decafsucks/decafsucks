@@ -1,10 +1,24 @@
 <% content_for :title, cafe.name %>
 
-<h1><%= cafe.name %> <span class="state-label<%= " state-label-closed" if cafe.closed? %>" data-testid="cafe-state"><%= cafe.state_text %></span></h1>
+<% if reopen_duplicate %>
+  <p role="alert" data-testid="reopen-error">This cafe cannot reopen. Another open cafe (<a href="<%= routes.path(:admin_cafe, id: reopen_duplicate.id) %>"><%= reopen_duplicate.name %></a>) has a similar name at the same point. <a href="<%= routes.path(:new_admin_cafe_merge, cafe_id: cafe.id, into_cafe_id: reopen_duplicate.id) %>">Merge the two cafes</a>.</p>
+<% end %>
+
+<h1><%= cafe.name %> <%= render "cafes/state_label", cafe: %></h1>
 
 <div class="action-row" data-testid="cafe-actions">
   <a href="<%= routes.path(:edit_admin_cafe, id: cafe.id) %>" class="button button-secondary">Edit</a>
-  <a href="<%= routes.path(:cafe, id: cafe.id) %>">See the public page</a>
+  <a href="<%= routes.path(:cafe, id: cafe.id) %>" target="_blank" rel="noopener">See the public page<%= render "shared/new_tab_mark" %></a>
+  <% if cafe.closed? %>
+    <%= form_for(routes.path(:admin_cafe_closure, cafe_id: cafe.id), method: :delete, class: "action-row-end") do |f| %>
+      <button type="submit" class="button-link">Reopen this cafe</button>
+    <% end %>
+  <% else %>
+    <a href="<%= routes.path(:new_admin_cafe_closure, cafe_id: cafe.id) %>" class="action-row-end">Close this cafe</a>
+  <% end %>
+  <% if entries.empty? %>
+    <a href="<%= routes.path(:new_admin_cafe_deletion, cafe_id: cafe.id) %>">Delete this cafe</a>
+  <% end %>
 </div>
 
 <section>
@@ -21,6 +35,26 @@
   </dl>
   <%= scope(:map, pins: [cafe.map_pin]).render("shared/map") %>
 </section>
+
+<% unless duplicates.empty? %>
+  <section>
+    <h2>Possible duplicates</h2>
+    <ol class="item-list">
+      <% duplicates.each do |duplicate| %>
+        <li class="item-with-action" data-testid="duplicate">
+          <div>
+            <a href="<%= routes.path(:admin_cafe, id: duplicate.id) %>"><%= duplicate.name %></a>
+            <p class="inline-list meta">
+              <span><%= duplicate.address %></span>
+              <span><%= duplicate.state_text %></span>
+            </p>
+          </div>
+          <a href="<%= routes.path(:new_admin_cafe_merge, cafe_id: duplicate.id, into_cafe_id: cafe.id) %>" class="button button-secondary">Merge<span class="sr-only"> <%= duplicate.name_with_address %> into this cafe</span></a>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+<% end %>
 
 <section>
   <h2>Entries</h2>

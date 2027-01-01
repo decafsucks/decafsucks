@@ -3,8 +3,11 @@
 module Core
   module Cafes
     module Operations
-      # Returns the cafe for a name, address, and point. This is a nearby cafe with the same
+      # Returns the cafe for a name, address, and point. This is a nearby open cafe with the same
       # phonetic name when there is one, so no duplicate is made. Otherwise it creates the cafe.
+      #
+      # A closed cafe is not a match. So a new cafe can take the place of a closed cafe with a
+      # similar name, even at the same address.
       #
       # It takes a place that is already located, and does not geocode. Callers run it inside their
       # transaction, so the geocoder must be called before that (see
@@ -19,10 +22,10 @@ module Core
         # advisory lock on the phonetic key before it looks for a match. A second request for the
         # same key waits until the first commits, and then finds its cafe.
         #
-        # The unique index on `(name_dmetaphone, round(lat, 4), round(lng, 4))` is only a backstop.
-        # Two cafes that round to the same 4 decimal places are well within
-        # `CafeRepo::DUPLICATE_RADIUS`, so under the lock the lookup always finds such a cafe before
-        # the insert can reach the index.
+        # The `cafes_name_dmetaphone_lat_lng_unique` index is only a backstop. It covers only open
+        # cafes, as the lookup does. Two cafes that round to the same 4 decimal places are well
+        # within `CafeRepo::DUPLICATE_RADIUS`, so under the lock the lookup always finds such an
+        # open cafe before the insert can reach the index.
         #
         # @return [Success(Resolved)]
         def call(name:, address:, lat:, lng:)

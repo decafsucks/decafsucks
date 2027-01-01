@@ -20,7 +20,8 @@ module Main
           in Failure[:location, :unavailable]
             render_form(response, 503, {}, places_unavailable: true)
           in Failure[:closed]
-            # The cafe matched an existing cafe, and that cafe has closed.
+            # The cafe matched an open cafe, and an admin closed that cafe before the entry was
+            # saved.
             render_form(response, 403, {base: ["A cafe with this name near this place has closed, so it cannot take new entries."]})
           end
         end

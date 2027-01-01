@@ -1,0 +1,21 @@
+<% content_for :title, "Delete a cafe" %>
+
+<h1>Delete this cafe?</h1>
+
+<div class="card card-single" data-testid="cafe-to-delete">
+  <p class="card-title"><a href="<%= routes.path(:admin_cafe, id: cafe.id) %>"><%= cafe.name %></a> <%= render "cafes/state_label", cafe: %></p>
+  <p class="meta"><%= cafe.address %></p>
+  <p class="meta"><%= cafe.entry_count_text %></p>
+</div>
+
+<ul class="bullet-list">
+  <li>The cafe and its public page are deleted.</li>
+  <li>You cannot undo this.</li>
+</ul>
+
+<%= form_for(routes.path(:admin_cafe_deletion, cafe_id: cafe.id), method: :post) do |f| %>
+  <div class="form-actions button-row">
+    <%= f.submit "Delete this cafe", class: "button-danger" %>
+    <a href="<%= routes.path(:admin_cafe, id: cafe.id) %>">Cancel</a>
+  </div>
+<% end %>

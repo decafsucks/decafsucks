@@ -1,0 +1,23 @@
+<% content_for :title, "Close a cafe" %>
+
+<h1>Close this cafe?</h1>
+
+<div class="card card-single" data-testid="cafe-to-close">
+  <p class="card-title"><a href="<%= routes.path(:admin_cafe, id: cafe.id) %>"><%= cafe.name %></a> <%= render "cafes/state_label", cafe: %></p>
+  <p class="meta"><%= cafe.address %></p>
+  <p class="meta"><%= cafe.entry_count_text %></p>
+</div>
+
+<ul class="bullet-list">
+  <li>People cannot add entries to a closed cafe.</li>
+  <li>Its public page says that it has closed.</li>
+  <li>It does not show in the search for cafes near a place.</li>
+  <li>Its entries and reckons stay. You can reopen it later from its admin page.</li>
+</ul>
+
+<%= form_for(routes.path(:admin_cafe_closure, cafe_id: cafe.id), method: :post) do |f| %>
+  <div class="form-actions button-row">
+    <%= f.submit "Close this cafe", class: "button-danger" %>
+    <a href="<%= routes.path(:admin_cafe, id: cafe.id) %>">Cancel</a>
+  </div>
+<% end %>

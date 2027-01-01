@@ -50,7 +50,7 @@ RSpec.describe "Admin / Editing a cafe", :web, :db do
   end
 
   # `spec/slices/core/cafes/operations/update_spec.rb` covers how the point is compared.
-  specify "A similar name at another cafe's point links to that cafe" do
+  specify "A similar name at another cafe's point offers a merge" do
     other = factory[:cafe, name: "Seven Seeds", address: "1 Smith St", lat:, lng:]
     cafe = factory[:cafe, name: "Proud Mary", address: "172 Oxford St", lat: lat + 0.01, lng:]
 
@@ -62,7 +62,8 @@ RSpec.describe "Admin / Editing a cafe", :web, :db do
     expect(page.status_code).to eq 422
     expect(page).to have_css("h1", text: "Edit Proud Mary")
     expect(find(:test_id, "duplicate-error")).to have_text(
-      "Another cafe, Seven Seeds, has a similar name at the same point.", exact: true
+      "Another cafe (Seven Seeds) has a similar name at the same point. " \
+      "Merge the two cafes."
     )
     within(:test_id, "duplicate-error") do
       expect(page).to have_link("Seven Seeds", exact: true, href: "/admin/cafes/#{other.id}")

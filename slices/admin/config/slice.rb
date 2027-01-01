@@ -13,6 +13,11 @@ module Admin
 
     # Import only the `core` components that this slice uses.
     import keys: %w[
+      cafes.find_duplicates
+      cafes.operations.close
+      cafes.operations.delete
+      cafes.operations.merge
+      cafes.operations.reopen
       cafes.operations.update
     ], from: :core
   end
