@@ -1,0 +1,3 @@
+<%# A link to the page that asks the admin to confirm the removal. The link shows "Remove". The rest
+    of its text is for screen readers, so that each link in a list has its own name. %>
+<a href="<%= routes.path(:new_admin_entry_removal, entry_id: entry.id) %>">Remove<span class="sr-only"> <%= entry.user.name %>’s entry for <%= entry.cafe.name %>, <%= entry.date_text %></span></a>

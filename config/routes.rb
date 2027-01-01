@@ -31,6 +31,10 @@ module Decafsucks
         resource :merge, only: %i[new create]
         resource :deletion, only: %i[new create]
       end
+
+      resources :entries, only: %i[index] do
+        resource :removal, only: %i[new create]
+      end
     end
   end
 end

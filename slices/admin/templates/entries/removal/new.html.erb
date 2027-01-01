@@ -1,0 +1,22 @@
+<% content_for :title, "Remove an entry" %>
+
+<h1>Remove this entry?</h1>
+
+<div class="card card-single" data-testid="entry-to-remove">
+  <p class="card-title"><a href="<%= routes.path(:admin_cafe, id: entry.cafe.id) %>"><%= entry.cafe.name %></a></p>
+  <p class="meta">By <%= entry.user.name %> · <%= render "entries/details", entry: %></p>
+  <p><%= entry.note || "No note." %></p>
+</div>
+
+<ul class="bullet-list">
+  <li>The entry is removed.</li>
+  <li>When it is the author’s last entry for this cafe, their reckon on the cafe is removed too.</li>
+  <li>You cannot undo this.</li>
+</ul>
+
+<%= form_for(routes.path(:admin_entry_removal, entry_id: entry.id), method: :post) do |f| %>
+  <div class="form-actions button-row">
+    <%= f.submit "Remove this entry", class: "button-danger" %>
+    <a href="<%= routes.path(:admin_entries) %>">Cancel</a>
+  </div>
+<% end %>

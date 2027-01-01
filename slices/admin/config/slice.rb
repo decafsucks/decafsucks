@@ -19,6 +19,7 @@ module Admin
       cafes.operations.merge
       cafes.operations.reopen
       cafes.operations.update
+      entries.operations.remove
     ], from: :core
   end
 end
