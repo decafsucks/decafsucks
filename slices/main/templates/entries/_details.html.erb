@@ -1,0 +1,6 @@
+<%# An entry's date, linked to the entry's page, and its author's reckon on the cafe, for a line of
+    small print. %>
+<%= entry.date_label %> <a href="<%= routes.path(:entry, id: entry.id) %>"><time datetime="<%= entry.date.iso8601 %>"><%= entry.date_text %></time></a>
+<% if entry.reckon %>
+  · <%= reckon_text(entry.reckon) %>
+<% end %>

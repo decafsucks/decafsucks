@@ -69,6 +69,7 @@ group :test do
 
   # Web testing
   gem "capybara"
+  gem "cuprite"
   gem "launchy"
   gem "rack-test"
 

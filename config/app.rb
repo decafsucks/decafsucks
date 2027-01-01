@@ -4,8 +4,11 @@ require "hanami"
 
 module Decafsucks
   class App < Hanami::App
-    # Skip loading "classic" slice by default (required for import only).
-    config.slices = %w[main geocoding] unless ENV.key?("HANAMI_SLICES")
+    # The classic slice needs the old app's database, so it loads only for the import task (see
+    # `lib/tasks/classic.rake`). Set HANAMI_SLICES to load other slices.
+    config.slices = %w[core geocoding main] unless ENV.key?("HANAMI_SLICES")
+
+    config.shared_app_component_keys += ["auth.current_user"]
 
     config.actions.sessions = :cookie, {secret: settings.session_secret}
 

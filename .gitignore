@@ -1,3 +1,7 @@
+# Local settings, which can hold secrets such as API keys
+.env.local
+.env.*.local
+
 # Bundler config
 /.bundle
 

@@ -1,0 +1,48 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://us1.locationiq.com/v1/reverse?accept-language=en&addressdetails=1&format=json&key=<LOCATION_IQ_API_KEY>&lat=-33.8568000&lon=151.2153000
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Decaf Sucks (https://github.com/decafsucks/decafsucks)
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      date:
+      - Thu, 24 Dec 2026 05:02:38 GMT
+      content-type:
+      - application/json; charset=UTF-8
+      transfer-encoding:
+      - chunked
+      connection:
+      - keep-alive
+      server:
+      - cloudflare
+      x-powered-by:
+      - LocationIQ
+      access-control-allow-origin:
+      - "*"
+      nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      cf-cache-status:
+      - DYNAMIC
+      report-to:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=SsUJpyauOqKxRDguW%2B1tbXzW9Vg0M34cdJS7Gpxq8pCra8aQUPbxx0XrZHF4vdIvR1ka6UrYMb1MUPQXlJeiLx4kEzMUEGor5cBNxIR%2Fr3Vm4x6HXmiPwIQd%2BPI1c6DlDGxdhhVEE8uKKz45ZYblQQ%3D%3D"}]}'
+      content-encoding:
+      - gzip
+      cf-ray:
+      - a6ed0e105f73469f-SYD
+    body:
+      encoding: UTF-8
+      string: '{"place_id":"28668715","licence":"https:\/\/locationiq.com\/attribution","osm_type":"node","osm_id":"6552866352","lat":"-33.8566719","lon":"151.2156540","display_name":"2,
+        Macquarie Street, Quay Quarter, Sydney, New South Wales, 2000, Australia","address":{"house_number":"2","road":"Macquarie
+        Street","neighbourhood":"Quay Quarter","suburb":"Sydney","city":"Sydney","state":"New
+        South Wales","postcode":"2000","country":"Australia","country_code":"au"},"boundingbox":["-33.8567219","-33.8566219","151.2156040","151.2157040"]}'
+  recorded_at: Thu, 24 Dec 2026 05:02:38 GMT
+recorded_with: VCR 6.4.0

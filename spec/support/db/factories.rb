@@ -16,43 +16,16 @@ class ROM::Factory::Factories
 end
 
 module Test
-  # Module to contain factory builders for each slice
-  module Factories
-    def self.factories
-      @factories ||= {}
-    end
+  # Factories for the app's relations (see `app/relations/`). Define them in `spec/factories/`.
+  Factories = ROM::Factory.configure { |config|
+    config.rom = Hanami.app["db.rom"]
+  }
 
-    def self.[](slice)
-      factories.fetch(slice)
-    end
-
-    def self.[]=(slice, factory)
-      const_set(slice.slice_name.namespace_name, factory)
-
-      factories[slice] = factory
-    end
-
-    def self.build_factories
-      Dir[SPEC_ROOT.join("slices", "*")].each do |slice_dir|
-        slice_name = File.basename(slice_dir).to_sym
-        slice = Hanami.app.slices[slice_name]
-
-        next unless slice.key?("db.rom")
-
-        factory = ROM::Factory.configure { |config|
-          config.rom = slice["db.rom"]
-        }
-
-        self[slice] = factory
-
-        Dir[File.join(slice_dir, "factories", "**", "*.rb")].each { require(_1) }
-      end
-    end
-
-    build_factories
-  end
+  Dir[SPEC_ROOT.join("factories", "**", "*.rb")].each { require(_1) }
 
   module DB
+    # Provides a `factory` helper that builds structs from the given slice's `Structs` namespace, so
+    # that records built in a slice's specs match the structs that slice's repos return.
     class FactoryHelper < Module
       STRUCT_MODULE_NAME = :Structs
 
@@ -63,13 +36,7 @@ module Test
 
         struct_namespace = self.struct_namespace
         define_method(:factory) do
-          factory = Test::Factories[slice]
-
-          if struct_namespace
-            factory = factory.struct_namespace(struct_namespace)
-          end
-
-          factory
+          struct_namespace ? Test::Factories.struct_namespace(struct_namespace) : Test::Factories
         end
       end
 

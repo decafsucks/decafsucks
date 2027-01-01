@@ -3,40 +3,37 @@
 RSpec.describe Main::Repos::CafeRepo, :db do
   subject(:cafe_repo) { Main::Slice["repos.cafe_repo"] }
 
-  describe "#find_by_dmetaphone_near" do
+  describe "#get" do
+    it "returns the cafe with its totals, in one query" do
+      cafe = factory[:cafe]
+      2.times { factory[:entry, cafe_id: cafe.id] }
+      factory[:entry, cafe_id: cafe.id, note: nil]
+      factory[:entry]
+      2.times { factory[:reckon, cafe_id: cafe.id, value: "recommend"] }
+      factory[:reckon, cafe_id: cafe.id, value: "avoid"]
+      factory[:reckon, value: "recommend"]
+
+      found = nil
+      expect(count_queries { found = cafe_repo.get(cafe.id) }).to eq 1
+      expect(found).to have_attributes(id: cafe.id, note_count: 2, recommend_count: 2, avoid_count: 1)
+    end
+  end
+
+  describe "#near" do
+    # Melbourne. Here 0.001 degrees of latitude is about 111 metres.
     let(:lat) { -37.8136 }
     let(:lng) { 144.9631 }
 
-    it "matches a cafe with the same phonetic name within the proximity bound" do
-      factory[:cafe, name: "Seven Seeds", lat:, lng:]
+    it "returns at most the limit" do
+      3.times { |i| factory[:cafe, name: "Cafe #{i}", lat: lat + (i * 0.001), lng:] }
 
-      found = cafe_repo.find_by_dmetaphone_near(name: "Seven Seed", lat: lat + 0.004, lng:)
-
-      expect(found).to have_attributes(name: "Seven Seeds")
+      expect(cafe_repo.near(lat, lng, limit: 2).map(&:name)).to eq ["Cafe 0", "Cafe 1"]
     end
 
-    it "matches a case variation of the name" do
-      factory[:cafe, name: "Seven Seeds", lat:, lng:]
+    it "uses one query, however many cafes it finds" do
+      3.times { |i| factory[:cafe, lat: lat + (i * 0.001), lng:] }
 
-      found = cafe_repo.find_by_dmetaphone_near(name: "SEVEN SEEDS", lat:, lng:)
-
-      expect(found).to have_attributes(name: "Seven Seeds")
-    end
-
-    it "does not match a cafe outside the proximity threshold" do
-      factory[:cafe, name: "Seven Seeds", lat:, lng:]
-
-      found = cafe_repo.find_by_dmetaphone_near(name: "Seven Seeds", lat: lat + 0.01, lng:)
-
-      expect(found).to be_nil
-    end
-
-    it "does not match a cafe with a different phonetic name even when nearby" do
-      factory[:cafe, name: "Seven Seeds", lat:, lng:]
-
-      found = cafe_repo.find_by_dmetaphone_near(name: "Single Origin", lat:, lng:)
-
-      expect(found).to be_nil
+      expect(count_queries { cafe_repo.near(lat, lng) }).to eq 1
     end
   end
 end

@@ -1,0 +1,52 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://us1.locationiq.com/v1/search?accept-language=en&addressdetails=1&format=json&key=<LOCATION_IQ_API_KEY>&matchquality=1&q=Sydney+Opera+House
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Decaf Sucks (https://github.com/decafsucks/decafsucks)
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      date:
+      - Thu, 24 Dec 2026 05:00:28 GMT
+      content-type:
+      - application/json; charset=UTF-8
+      transfer-encoding:
+      - chunked
+      connection:
+      - keep-alive
+      server:
+      - cloudflare
+      x-powered-by:
+      - LocationIQ
+      access-control-allow-origin:
+      - "*"
+      nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      cf-cache-status:
+      - DYNAMIC
+      report-to:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=FZF6a9UQciVoF0u4qlfBLvDe%2B7IcTR9AFIQuB79E68TmDOZS2VCLfT7sMStirJMl4RD7GEUeWV6Ypq8lie4ayOuXlMapv4lV20VXuj%2FNP8PsEgfyiU%2Feek2MubP3ZMqUfIvJ%2FzGeRNCboxRr5%2BXhVg%3D%3D"}]}'
+      content-encoding:
+      - gzip
+      cf-ray:
+      - a6ed0ae4de301616-SYD
+    body:
+      encoding: UTF-8
+      string: '[{"place_id":"29266092","licence":"https:\/\/locationiq.com\/attribution","osm_type":"relation","osm_id":"9596872","lat":"-33.8571980","lon":"151.2151234","class":"amenity","type":"arts_centre","importance":0.5741158437301086,"display_name":"Sydney
+        Opera House, 2, Macquarie Street, Quay Quarter, Sydney, New South Wales, 2000,
+        Australia","address":{"arts_centre":"Sydney Opera House","house_number":"2","road":"Macquarie
+        Street","neighbourhood":"Quay Quarter","suburb":"Sydney","city":"Sydney","state":"New
+        South Wales","postcode":"2000","country":"Australia","country_code":"au"},"boundingbox":["-33.8579291","-33.8563050","151.2144280","151.2158894"],"matchquality":{"matchcode":"approximate","matchtype":"point","matchlevel":"venue"}},{"place_id":"342624112","licence":"https:\/\/locationiq.com\/attribution","osm_type":"way","osm_id":"1193400489","lat":"39.2631531","lon":"-105.0902113","class":"natural","type":"bare_rock","importance":0.10667666666666664,"display_name":"Sydney
+        Opera House, Douglas County, Colorado, 80135, USA","address":{"bare_rock":"Sydney
+        Opera House","county":"Douglas County","state":"Colorado","postcode":"80135","country":"United
+        States of America","country_code":"us"},"boundingbox":["39.2630460","39.2632642","-105.0905037","-105.0899454"],"matchquality":{"matchcode":"approximate","matchtype":"centroid","matchlevel":"county"}}]'
+  recorded_at: Thu, 24 Dec 2026 05:00:28 GMT
+recorded_with: VCR 6.4.0

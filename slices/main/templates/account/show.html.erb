@@ -1,5 +1,4 @@
 <h1>Your account</h1>
-<br>
 
 <p>
   Your name:
@@ -7,14 +6,14 @@
   <%= user.name %>
   <!--TODO EDIT NAME -->
 </p>
-<br>
+
+<p><a href="<%= routes.path(:user, id: user.id) %>">Your public profile</a></p>
 
 <p>
   Your email:
   <br>
   <%= user.email %> <a href="/account/change-email">Change</a>
 </p>
-<br>
 
 <p>
   <a href="/account/change-password">Change your password</a>

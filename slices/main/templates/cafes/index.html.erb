@@ -1,0 +1,39 @@
+<% content_for :title, "Find a cafe" %>
+
+<h1>Find a cafe</h1>
+
+<%= render "cafes/search_form", near: %>
+
+<% if error == :invalid_point %>
+  <p role="alert">That location is not valid. A latitude must be between -90 and 90, and a longitude between -180 and 180.</p>
+<% elsif error == :place_not_found %>
+  <p role="alert">We could not find a place called “<%= near %>”. Check the spelling, or add a city or country.</p>
+<% elsif error == :geocoder_unavailable %>
+  <%= render "shared/places_unavailable" %>
+<% end %>
+
+<% if searched %>
+  <section>
+    <h2>Cafes near <%= place_name || "this location" %></h2>
+
+    <% if cafes.empty? %>
+      <p>No cafes near here.</p>
+    <% else %>
+      <%= scope(:map, pins: cafes.map(&:map_pin)).render("shared/map") %>
+
+      <ol class="item-list">
+        <% cafes.each do |cafe| %>
+          <li data-testid="cafe-result">
+            <a href="<%= routes.path(:cafe, id: cafe.id) %>"><%= cafe.name %></a>
+            <p class="inline-list meta">
+              <span><%= cafe.distance_text %></span>
+              <% cafe.totals.each do |total| %>
+                <span><%= total %></span>
+              <% end %>
+            </p>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+  </section>
+<% end %>

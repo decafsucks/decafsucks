@@ -4,11 +4,8 @@ module Main
   module Actions
     module Account
       class Show < Authenticated
-        def handle(request, response)
-          response.render(
-            view,
-            account_id: actor(request).account_id
-          )
+        def handle(*, response)
+          response.render(view)
         end
       end
     end

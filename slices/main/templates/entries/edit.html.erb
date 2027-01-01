@@ -1,0 +1,13 @@
+<h1>Change your entry for <%= entry.cafe.name %></h1>
+
+<%= render "shared/base_errors", messages: errors.base %>
+
+<%= form_for(routes.path(:entry, id: entry.id), method: :patch, values:) do |f| %>
+  <%= render "entries/fields", f:, errors:, cafe: entry.cafe, default_today: false, submit: "Save changes" %>
+<% end %>
+
+<%= form_for(routes.path(:entry, id: entry.id), method: :delete) do |f| %>
+  <%= f.submit "Delete this entry", class: "button-danger" %>
+<% end %>
+
+<p><a href="<%= routes.path(:cafe, id: entry.cafe.id) %>">Back to <%= entry.cafe.name %></a></p>

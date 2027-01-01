@@ -14,16 +14,27 @@ require "rodauth"
 #   # Inside a `plugin :rodauth` block
 #   enable :hanami
 #   hanami_view_class -> { MyApp::View }
+#
+# Page templates get the page title as a `title` local. Set it with Rodauth's `*_page_title`
+# settings. Rodauth renders some page templates inside other pages too (such as the reset password
+# request form after a failed login). There, `title` is `nil`.
+#
+# @example
+#   <h1><%= title %></h1>
+#
+# The layout and the page templates also get Rodauth's flash as a `flash` local, in place of the
+# view context's `flash`. Rodauth sets messages for the current page with `flash.now`, which only
+# Roda's flash holds. Reading Roda's flash also lets Roda clear a message once it has been shown.
 Rodauth::Feature.define(:hanami) do
   auth_value_method :hanami_view_class, nil
 
-  # Renders templates with layout.
+  # Renders page templates with layout.
   def view(template, title)
     return super unless view_template?(template)
 
     layout_path = File.join(*[base_view.config.layouts_dir, base_view.config.layout].compact)
-    view_rendering.template(layout_path, view_rendering.scope(rodauth: self)) {
-      render(template)
+    view_rendering.template(layout_path, view_rendering.scope(rodauth: self, flash:)) {
+      render_view_template(template, title:)
     }
   end
 
@@ -31,13 +42,17 @@ Rodauth::Feature.define(:hanami) do
   def render(template)
     return super unless view_template?(template)
 
-    view_rendering.template(
-      view_template_name(template),
-      view_rendering.scope(rodauth: self)
-    )
+    render_view_template(template, title: nil)
   end
 
   private
+
+  def render_view_template(template, title:)
+    view_rendering.template(
+      view_template_name(template),
+      view_rendering.scope(rodauth: self, title:, flash:)
+    )
+  end
 
   def view_template?(template_name)
     view_rendering.renderer.send(

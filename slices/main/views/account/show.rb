@@ -4,10 +4,8 @@ module Main
   module Views
     module Account
       class Show < Main::View
-        include Deps["repos.user_repo"]
-
-        expose :user do |account_id:|
-          user_repo.get_for_account(account_id)
+        expose :user do |context:|
+          context.current_user
         end
       end
     end

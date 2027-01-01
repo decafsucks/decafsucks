@@ -34,3 +34,19 @@ bin/dev
 ```
 
 Open [localhost:2300](http://localhost:2300) to see the app, and [localhost:8025](http://localhost:8025) to inspect emails.
+
+## Specs
+
+Compile the assets first, because the browser specs load them:
+
+```shell
+bundle exec rake tailwind:compile && bundle exec hanami assets compile
+```
+
+Then run the specs:
+
+```shell
+bundle exec rspec
+```
+
+Specs tagged `:js` run in headless Chrome, so you need Chrome installed.

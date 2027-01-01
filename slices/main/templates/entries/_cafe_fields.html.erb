@@ -1,0 +1,40 @@
+<%#
+  The new cafe's name and place. With JavaScript, the `cafeLocation` front-end view also shows the
+  location panel, and fills the pin inputs.
+%>
+<div data-defo-cafe-location="{}" class="stack">
+  <div data-location-fields class="stack">
+    <div class="field" data-testid="cafe-name-field">
+      <%= f.label "cafe_name" %>
+      <%= f.text_field "cafe_name", autocomplete: "off" %>
+      <%= render "shared/field_errors", messages: errors.on(:cafe_name) %>
+    </div>
+
+    <div class="field" data-testid="cafe-place-field">
+      <%= f.label "Where is it?", for: "cafe_place" %>
+      <div class="button-row">
+        <%= f.text_field "cafe_place", autocomplete: "off", "aria-describedby": "cafe-place-hint" %>
+        <%# The script shows this button when the browser can find the person's location. %>
+        <button type="button" data-location-use hidden class="button-secondary">📍 My location</button>
+      </div>
+      <p id="cafe-place-hint" class="hint">An address, a street, or a suburb.</p>
+      <p data-location-use-status role="status" class="hint"></p>
+      <%= render "shared/field_errors", messages: errors.on(:cafe_place) %>
+    </div>
+
+    <%# The pin on the map, when the person puts one there. Empty otherwise. %>
+    <%= f.hidden_field "cafe_lat" %>
+    <%= f.hidden_field "cafe_lng" %>
+
+    <div data-location-panel data-url="<%= routes.path(:entry_location) %>" aria-live="polite" class="location-panel"></div>
+  </div>
+
+  <%#
+    Takes the place of the fields above when the person chooses a listed cafe in the panel. The
+    script fills in the cafe.
+  %>
+  <div data-location-chosen hidden class="stack">
+    <p tabindex="-1">Logging <strong data-location-chosen-name></strong>, <span data-location-chosen-address></span></p>
+    <button type="button" class="button-secondary">Change cafe</button>
+  </div>
+</div>

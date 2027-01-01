@@ -1,9 +1,11 @@
+<h1><%= title %></h1>
+
 <form method="post" class="rodauth" role="form" id="create-account-form">
   <%== rodauth.create_account_additional_form_tags %>
   <%== rodauth.csrf_tag %>
-  <div class="form-group mb-3">
-    <label for="name" class="form-label">Name</label>
-    <input required="required" type="text" class="form-control" id="name" name="name" value="<%= rodauth.param("name") %>">
+  <div class="field">
+    <label for="name">Name<%= rodauth.input_field_label_suffix %></label>
+    <%== rodauth.input_field_string("name", "name", autocomplete: "name") %>
   </div>
   <%== rodauth.render("login-field") %>
   <%== rodauth.render("login-confirm-field") if rodauth.require_login_confirmation? %>

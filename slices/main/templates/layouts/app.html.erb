@@ -1,54 +1,65 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <title>Decaf Sucks</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%# A page can set these with `content_for`: `:title`, `:description`, and `:og_type`. %>
+    <% description = content_for(:description) || "Find a good coffee near you." %>
+    <title><%= content_for(:title) ? "#{content_for(:title)} · Decaf Sucks" : "Decaf Sucks" %></title>
+    <meta name="description" content="<%= description %>">
+    <meta property="og:site_name" content="Decaf Sucks">
+    <meta property="og:type" content="<%= content_for(:og_type) || "website" %>">
+    <meta property="og:title" content="<%= content_for(:title) || "Decaf Sucks" %>">
+    <meta property="og:description" content="<%= description %>">
+    <meta property="og:url" content="<%= request.url %>">
     <%= stylesheet_tag "app" %>
   </head>
   <body>
-    <% if flash[:alert] %>
-      <div class="flash flash-alert">
-        <p><%= flash[:alert] %></p>
-      </div>
-    <% end %>
-    <% if flash[:notice] %>
-      <div class="flash flash-notice">
-        <p><%= flash[:notice] %></p>
-      </div>
-    <% end %>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <p class="site-name"><a href="<%= routes.path(:root) %>">Decaf Sucks</a></p>
 
-    <h1>
-      <a href="/">
-        <h1 class="text-teal-600 text-2xl mb-4">Decaf Sucks</h1>
-      </a>
-    </h1>
+        <nav aria-label="Main" class="site-nav">
+          <ul>
+            <li><a href="<%= routes.path(:root) %>">Home</a></li>
+            <li><a href="<%= routes.path(:cafes) %>">Find a cafe</a></li>
+            <li><a href="<%= routes.path(:new_entry) %>">Log a cafe</a></li>
+            <% if signed_in? %>
+              <li><a href="<%= routes.path(:account) %>">Your account</a></li>
+              <li>
+                <form method="post" action="<%= rodauth.logout_path %>" class="rodauth">
+                  <%== rodauth.csrf_tag(rodauth.logout_path) %>
+                  <button type="submit">Sign out</button>
+                </form>
+              </li>
+            <% else %>
+              <li><a href="<%= rodauth.login_path %>">Sign in</a></li>
+            <% end %>
+          </ul>
+        </nav>
 
-    <div>
-      <% if signed_in? %>
-        <div>
-          Signed in: <%= current_user.name %>
-          /
-          <a href="/account">
-            Your account
-          </a>
-          /
-          <form method="post" action="/sign-out" class="rodauth" role="form" style="display:inline-block;">
-            <%== rodauth.csrf_tag("/sign-out") %>
-            <input type="submit" class="btn btn-primary" value="Sign out">
-          </form>
+        <% if signed_in? %>
+          <p class="site-user">Signed in as <%= current_user.name %></p>
+        <% end %>
+      </div>
+    </header>
+
+    <div class="page">
+      <% if flash[:alert] %>
+        <div class="flash flash-alert">
+          <p><%= flash[:alert] %></p>
         </div>
-      <% else %>
-        <p>
-          <a href="/sign-in">
-            Sign in
-          </a>
-        </p>
       <% end %>
+      <% if flash[:notice] %>
+        <div class="flash flash-notice">
+          <p><%= flash[:notice] %></p>
+        </div>
+      <% end %>
+
+      <main>
+        <%= yield %>
+      </main>
     </div>
-
-    <br><hr><br>
-
-    <main>
-      <%= yield %>
-    </main>
     <%= javascript_tag "app" %>
   </body>
 </html>

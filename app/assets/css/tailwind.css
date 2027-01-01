@@ -1,3 +1,385 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * A plain, temporary look for the whole app, until the real design arrives.
+ *
+ * All of it is in this file. Element styles in `base` do most of the work, so templates stay plain
+ * HTML. The classes in `components` are the few hooks that templates need. To replace this look,
+ * delete both layers and the classes listed in `components` from the templates.
+ */
+
+/*
+ * Selectors in `base` must be at least as specific as Tailwind's preflight reset, which comes
+ * first, so do not wrap them in `:where()`.
+ */
+@layer base {
+  html {
+    @apply bg-stone-50 text-stone-900 antialiased;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+
+  /* Tailwind's own `[hidden]` rule is weaker than a class with a `display`. Keep hidden things hidden. */
+  [hidden] {
+    display: none !important;
+  }
+
+  h1 {
+    @apply text-3xl font-bold leading-tight tracking-tight;
+  }
+
+  h2 {
+    @apply text-xl font-bold leading-snug;
+  }
+
+  h3 {
+    @apply text-lg font-semibold leading-snug;
+  }
+
+  a {
+    @apply text-orange-900 underline decoration-orange-900/40 underline-offset-2;
+  }
+
+  a:hover {
+    @apply decoration-orange-900;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-blue-700;
+  }
+
+  /* Vertical rhythm: space between the blocks inside each of these containers. */
+  main > * + *,
+  section > * + *,
+  article > * + *,
+  form > * + *,
+  fieldset > * + *,
+  details > * + * {
+    @apply mt-4;
+  }
+
+  main > h1 + * {
+    @apply mt-3;
+  }
+
+  main > * + section {
+    @apply mt-10;
+  }
+
+  /* Forms. A label sits above its field. */
+  label {
+    @apply block font-medium;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"]),
+  select,
+  textarea {
+    @apply block w-full max-w-lg rounded border border-stone-400 bg-white px-3 py-2 text-base text-stone-900;
+  }
+
+  input[aria-invalid="true"],
+  input.is-invalid,
+  textarea[aria-invalid="true"],
+  select[aria-invalid="true"] {
+    @apply border-red-700;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply h-4 w-4 accent-stone-800;
+  }
+
+  /* A label that holds its own checkbox or radio button. */
+  label:has(> input[type="checkbox"], > input[type="radio"]) {
+    @apply flex w-fit items-center gap-2 font-normal;
+  }
+
+  /* A fieldset has no box. Its legend looks like a label. */
+  fieldset {
+    @apply max-w-lg;
+  }
+
+  legend {
+    @apply font-medium;
+  }
+
+  fieldset > legend + *,
+  fieldset > label + label {
+    @apply mt-2;
+  }
+
+  summary {
+    @apply w-fit cursor-pointer text-orange-900 underline decoration-orange-900/40 underline-offset-2;
+  }
+
+  /* Buttons. The primary style is the default; see `.button-secondary` and `.button-danger`. */
+  button,
+  [type="submit"],
+  [type="button"] {
+    @apply inline-block cursor-pointer rounded border border-stone-800 bg-stone-800 px-4 py-2 font-medium text-white;
+  }
+
+  button:hover,
+  [type="submit"]:hover,
+  [type="button"]:hover {
+    @apply border-stone-950 bg-stone-950;
+  }
+}
+
+@layer components {
+  /* The site header: the name, the main nav, and who is signed in. */
+  .site-header {
+    @apply border-b border-stone-300 bg-white;
+  }
+
+  .site-header-inner {
+    @apply mx-auto flex max-w-3xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3;
+  }
+
+  .site-name {
+    @apply text-xl font-bold;
+  }
+
+  .site-name a {
+    @apply text-stone-900 no-underline;
+  }
+
+  .site-nav ul {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-1;
+  }
+
+  /* "Sign out" is a form button. Make it look like the nav's links. */
+  .site-nav a,
+  .site-nav button {
+    @apply border-0 bg-transparent p-0 font-normal text-orange-900 underline decoration-orange-900/40 underline-offset-2;
+  }
+
+  .site-nav button:hover {
+    @apply bg-transparent decoration-orange-900;
+  }
+
+  .site-nav form > * + * {
+    @apply mt-0;
+  }
+
+  .site-user {
+    @apply w-full text-sm text-stone-600;
+  }
+
+  .page {
+    @apply mx-auto max-w-3xl px-4 pb-16 pt-6;
+  }
+
+  .page > .flash {
+    @apply mb-6;
+  }
+
+  /* Messages: flashes, a form's base errors, and alerts in the page, such as "place not found". */
+  .flash,
+  .errors,
+  main p[role="alert"] {
+    @apply max-w-lg rounded border-l-4 px-4 py-3;
+  }
+
+  .flash-notice {
+    @apply border-green-700 bg-green-50 text-green-950;
+  }
+
+  .flash-alert,
+  .errors,
+  main p[role="alert"] {
+    @apply border-red-700 bg-red-50 text-red-950;
+  }
+
+  .errors li + li {
+    @apply mt-1;
+  }
+
+  /* A group of blocks with the same space between them as in a form. */
+  .stack > * + * {
+    @apply mt-4;
+  }
+
+  /* A label, its field, its hint, and its errors. */
+  .field > * + * {
+    @apply mt-1;
+  }
+
+  .hint {
+    @apply text-sm text-stone-600;
+  }
+
+  /* Field errors: ours, and the ones that Rodauth writes. The bar marks them without colour. */
+  .field-error,
+  .invalid-feedback {
+    @apply block border-l-4 border-red-700 pl-2 text-sm font-semibold text-red-800;
+  }
+
+  .field:has(.field-error) :is(input, select, textarea) {
+    @apply border-red-700;
+  }
+
+  /* The search form: the place on its own line, then its buttons in a row. */
+  .search-form {
+    @apply flex flex-wrap items-start gap-3;
+  }
+
+  .search-form > * + * {
+    @apply mt-0;
+  }
+
+  .search-form > .field {
+    @apply w-full;
+  }
+
+  /* After a failed sign-in, Rodauth puts its "reset your password" form above the sign-in form. */
+  #reset-password-request-form:has(~ #login-form) {
+    @apply mb-8 max-w-lg rounded border border-stone-300 bg-white p-4;
+  }
+
+  #reset-password-request-form:has(~ #login-form) [type="submit"] {
+    @apply border-stone-500 bg-white text-stone-900;
+  }
+
+  .button-secondary {
+    @apply border-stone-500 bg-white text-stone-900;
+  }
+
+  .button-secondary:hover {
+    @apply border-stone-800 bg-stone-100;
+  }
+
+  /* The chosen one in a row of buttons, such as a person's reckon on a cafe. */
+  .button-secondary[aria-pressed="true"] {
+    @apply border-stone-900 bg-stone-900 text-white;
+  }
+
+  /* A chosen "no choice", such as "Neither". Its fill is light grey, so it is quieter than a real
+     choice. */
+  .button-neutral[aria-pressed="true"] {
+    @apply border-stone-500 bg-stone-200 text-stone-900;
+  }
+
+  .button-danger {
+    @apply border-red-700 bg-red-700 text-white;
+  }
+
+  .button-danger:hover {
+    @apply border-red-800 bg-red-800;
+  }
+
+  /* Leaflet needs a fixed height to draw a map. */
+  .map {
+    @apply h-72 w-full rounded border border-stone-300 sm:h-96;
+  }
+
+  /* The map, the address or the pin message, and the similar cafes, as one box. JavaScript fills it. */
+  .location-panel {
+    @apply max-w-lg rounded border border-stone-300 bg-white p-3;
+  }
+
+  .location-panel > * + * {
+    @apply mt-3;
+  }
+
+  .location-panel:empty {
+    @apply hidden;
+  }
+
+  .location-panel .map {
+    @apply h-64;
+  }
+
+  .location-panel .item-list > li:last-child {
+    @apply border-b-0 pb-0;
+  }
+
+  /* A list of cafes or entries, with a line between items. */
+  .item-list > li {
+    @apply border-t border-stone-300 py-4;
+  }
+
+  .item-list > li:last-child {
+    @apply border-b;
+  }
+
+  .item-list > li > * + *,
+  .item-list > li > article > * + * {
+    @apply mt-1;
+  }
+
+  /* Secondary details, such as dates, distances and counts. */
+  .meta {
+    @apply text-sm text-stone-600;
+  }
+
+  /* The main text of a page, such as the note on an entry's page. */
+  .lead {
+    @apply text-xl leading-relaxed;
+  }
+
+  /* A field and its buttons in one line, such as a date with "Today" and "Clear". */
+  .button-row {
+    @apply flex max-w-lg flex-wrap items-center gap-2;
+  }
+
+  /* The gap spaces the items. Remove the top margin that the rhythm rules give them. */
+  .button-row > * {
+    @apply mt-0;
+  }
+
+  /* The field takes the space that the buttons leave, and the buttons wrap below a narrow field. */
+  .button-row > :is(input, select) {
+    @apply min-w-[10rem] flex-1;
+  }
+
+  /*
+   * One choice from a few, as a row of buttons. Each label holds a radio button, which is hidden
+   * from sight but still takes the focus and the arrow keys. The label of the checked one is dark,
+   * like a pressed `.button-secondary`.
+   */
+  .choice-row {
+    @apply flex max-w-lg flex-wrap gap-2;
+  }
+
+  .choice-row > label {
+    @apply relative cursor-pointer rounded border border-stone-500 bg-white px-4 py-2 font-medium text-stone-900;
+  }
+
+  .choice-row > label:hover {
+    @apply border-stone-800 bg-stone-100;
+  }
+
+  .choice-row > label:has(input:checked) {
+    @apply border-stone-900 bg-stone-900 text-white;
+  }
+
+  .choice-row > label.choice-neutral:has(input:checked) {
+    @apply border-stone-500 bg-stone-200 text-stone-900;
+  }
+
+  /*
+   * The radio button covers the whole label and draws nothing, so a click anywhere on the label
+   * lands on it, and its focus outline goes around the label.
+   */
+  .choice-row input {
+    @apply absolute inset-0 h-full w-full cursor-pointer appearance-none rounded;
+  }
+
+  /* Gives the buttons or choices in a row the same width, whatever their words. */
+  .equal-widths > :is(label, button) {
+    @apply flex-1 justify-center whitespace-nowrap text-center;
+  }
+
+  /* A form's main button, set apart from the fields above it by a line and more space. */
+  form > .form-actions {
+    @apply mt-8 max-w-lg border-t border-stone-300 pt-6;
+  }
+
+  /* Short facts in one line, such as a cafe's totals. */
+  .inline-list {
+    @apply flex flex-wrap gap-x-4 gap-y-1;
+  }
+}

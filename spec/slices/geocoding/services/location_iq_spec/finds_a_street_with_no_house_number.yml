@@ -1,0 +1,49 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://us1.locationiq.com/v1/search?accept-language=en&addressdetails=1&format=json&key=<LOCATION_IQ_API_KEY>&matchquality=1&q=Berkeley+Street%2C+Carlton%2C+Victoria%2C+Australia
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Decaf Sucks (https://github.com/decafsucks/decafsucks)
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      date:
+      - Thu, 24 Dec 2026 05:00:31 GMT
+      content-type:
+      - application/json; charset=UTF-8
+      transfer-encoding:
+      - chunked
+      connection:
+      - keep-alive
+      server:
+      - cloudflare
+      x-powered-by:
+      - LocationIQ
+      access-control-allow-origin:
+      - "*"
+      nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      cf-cache-status:
+      - DYNAMIC
+      report-to:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=YUj%2FFJXucay%2BtlK1dSIxTGrse5739ukwLuV10mTMniV1WQNTcnuer%2BQVOJd9FurpY4oijOd%2BzW3qDP88kWOLJitilLqRIOzdS76o2meOAqmc9ZKiKJUbaaLGhwzqkmorQYUBlJGBk6abbFQr1C6bqg%3D%3D"}]}'
+      content-encoding:
+      - gzip
+      cf-ray:
+      - a6ed0af63bd437b2-SYD
+    body:
+      encoding: UTF-8
+      string: '[{"place_id":"27612953","licence":"https:\/\/locationiq.com\/attribution","osm_type":"way","osm_id":"253917659","lat":"-37.8050102","lon":"144.9599443","class":"highway","type":"residential","importance":0.053413785763332534,"display_name":"Berkeley
+        Street, Carlton, Melbourne, Victoria, 3053, Australia","address":{"road":"Berkeley
+        Street","suburb":"Carlton","city":"Melbourne","state":"Victoria","postcode":"3053","country":"Australia","country_code":"au"},"boundingbox":["-37.8050870","-37.8049039","144.9598466","144.9600637"],"matchquality":{"matchcode":"exact","matchtype":"centroid","matchlevel":"street"}},{"place_id":"27570989","licence":"https:\/\/locationiq.com\/attribution","osm_type":"way","osm_id":"6268948","lat":"-37.8030337","lon":"144.9589898","class":"highway","type":"residential","importance":0.053413785763332534,"display_name":"Berkeley
+        Street, Melbourne, Victoria, 3000, Australia","address":{"road":"Berkeley
+        Street","suburb":"Melbourne","city":"Melbourne","state":"Victoria","postcode":"3000","country":"Australia","country_code":"au"},"boundingbox":["-37.8040931","-37.8019759","144.9585079","144.9594678"],"matchquality":{"matchcode":"exact","matchtype":"centroid","matchlevel":"street"}}]'
+  recorded_at: Thu, 24 Dec 2026 05:00:31 GMT
+recorded_with: VCR 6.4.0

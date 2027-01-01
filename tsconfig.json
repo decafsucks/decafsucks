@@ -1,5 +1,9 @@
 {
   "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "paths": {
       "@app/*": ["./app/assets/*"],
       "@main/*": ["./slices/main/assets/*"]

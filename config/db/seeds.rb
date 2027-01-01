@@ -1,8 +1,11 @@
 # Sample data
+#
+# This writes straight to the app's relations (see `app/relations/`), so it can set up records that
+# no `core` operation creates, such as a user without an account.
 
-main = Main::Slice
+app = Hanami.app
 
-account_statuses_table = main["db.gateway"].connection[:account_statuses]
+account_statuses_table = app["db.gateway"].connection[:account_statuses]
 unless account_statuses_table.to_a.any?
   account_statuses_table.multi_insert(
     [
@@ -15,31 +18,31 @@ end
 
 return unless Hanami.env == :development
 
-cafe_id = main["relations.cafes"].insert(
+cafe_id = app["relations.cafes"].insert(
   name: "Atlas",
-  name_dmetaphone: "ATLS",
+  name_dmetaphone: Core::Cafes::Dmetaphone.of("Atlas"),
   address: "33 Hibberson St, Gungahlin ACT 2912, Australia",
   lat: -35.18531000,
   lng: 149.13362100,
   created_at: Time.now
 )
 
-user_id = main["relations.users"].insert(
+user_id = app["relations.users"].insert(
   name: "Sample Drinker",
   created_at: Time.now
 )
 
-main["relations.reviews"].insert(
+app["relations.entries"].insert(
   user_id: user_id,
   cafe_id: cafe_id,
-  body: "Reliable oat flat white.",
+  note: "Reliable oat flat white.",
   visited_on: Time.now.to_date,
-  good_cup: true,
   created_at: Time.now
 )
 
-main["relations.likes"].insert(
+app["relations.reckons"].insert(
   user_id: user_id,
   cafe_id: cafe_id,
+  value: "recommend",
   created_at: Time.now
 )

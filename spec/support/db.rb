@@ -3,21 +3,22 @@
 
 require_relative "db/cleaning"
 require_relative "db/factories"
+require_relative "db/query_count"
 
 RSpec.configure do |config|
-  # Configure per-slice factory helpers
-  Dir[SPEC_ROOT.join("slices", "*")].each do |slice_dir|
-    slice_name = File.basename(slice_dir).to_sym
-    slice = Hanami.app.slices[slice_name.to_sym] # fixme, naive
+  config.include Test::DB::QueryCount, :db
 
-    config.define_derived_metadata(db: true) do |metadata|
-      if metadata[:absolute_file_path].match?(Regexp.escape(slice_dir))
-        metadata[:factory] = slice_name
-      end
-    end
-
-    config.include(Test::DB::FactoryHelper.new(slice), factory: slice_name)
+  # Give each spec the factory helper for its slice (from its path under `spec/slices/`), or for the
+  # app if it is outside a slice's spec directory.
+  config.define_derived_metadata(db: true) do |metadata|
+    slice_name = metadata[:absolute_file_path][%r{/spec/slices/([^/]+)/}, 1]
+    metadata[:factory] = slice_name&.to_sym || :app
   end
+
+  Hanami.app.slices.each do |slice|
+    config.include(Test::DB::FactoryHelper.new(slice), factory: slice.slice_name.to_sym)
+  end
+  config.include(Test::DB::FactoryHelper.new(Hanami.app), factory: :app)
 
   # Mark feature specs as requiring db setup
   config.define_derived_metadata(type: :feature) do |metadata|

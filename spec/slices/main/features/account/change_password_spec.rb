@@ -16,9 +16,10 @@ RSpec.describe "Account / Change password", :web, :db, :mail do
     within("main") { click_on "Sign in" }
 
     visit "/account/change-password"
+    expect(page).to have_css "h1", text: "Change password"
     fill_in "Password", with: "password123"
-    fill_in "New Password", with: "new-password"
-    click_on "Change Password"
+    fill_in "New password", with: "new-password"
+    click_on "Change password"
 
     expect(page).to have_flash_message "Your password has been changed", type: :notice
 
