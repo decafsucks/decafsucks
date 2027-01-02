@@ -11,6 +11,7 @@ RSpec.describe Main::Slice do
     core.cafes.operations.merge
     core.cafes.operations.reopen
     core.cafes.operations.update
+    core.entries.operations.remove
   ]
 
   admin_only_keys.each do |key|

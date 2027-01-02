@@ -30,6 +30,7 @@ module Core
       entries.operations.create_with_cafe
       entries.operations.update
       entries.operations.delete
+      entries.operations.remove
     ]
   end
 end

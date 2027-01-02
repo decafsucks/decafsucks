@@ -1,0 +1,42 @@
+<% content_for :title, "Entries" %>
+
+<h1>Entries</h1>
+
+<form action="<%= routes.path(:admin_entries) %>" method="get" role="search" class="search-form">
+  <div class="field">
+    <label for="search">Note contains</label>
+    <input type="search" id="search" name="search" value="<%= search %>">
+  </div>
+  <button type="submit">Search</button>
+</form>
+
+<% if entries.any? %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Author</th>
+        <th scope="col">Cafe</th>
+        <th scope="col">Date</th>
+        <th scope="col">Note</th>
+        <th scope="col"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% entries.each do |entry| %>
+        <tr data-testid="entry-row">
+          <td><%= entry.user.name %></td>
+          <td><a href="<%= routes.path(:admin_cafe, id: entry.cafe.id) %>"><%= entry.cafe.name %></a></td>
+          <td><%= render "entries/details", entry: %></td>
+          <td><%= entry.excerpt || "No note." %></td>
+          <td><%= render "entries/remove_link", entry: %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%= render "shared/page_links", list: entries, route: :admin_entries, params: {search:}, noun: "entries" %>
+<% elsif entries.current_page == 1 %>
+  <p><%= search ? "No notes contain “#{search}”." : "No entries yet." %></p>
+<% else %>
+  <p>There are no entries on this page. <a href="<%= routes.path(:admin_entries, search:) %>">See the newest entries</a>.</p>
+<% end %>

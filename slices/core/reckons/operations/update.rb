@@ -6,7 +6,7 @@ module Core
       # Sets a user's reckon on a cafe, or removes it.
       #
       # A person may have a reckon only on a cafe that they have an entry for. The other half of this
-      # rule is in {Entries::Operations::Delete}, which removes the reckon with the person's last
+      # rule is in {Entries::Operations::Remove}, which removes the reckon with the person's last
       # entry for the cafe.
       class Update < Core::Operation
         include Deps["repos.cafe_repo", "repos.entry_repo", "repos.reckon_repo"]
