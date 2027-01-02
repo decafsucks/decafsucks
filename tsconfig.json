@@ -6,7 +6,8 @@
     "moduleResolution": "bundler",
     "paths": {
       "@app/*": ["./app/assets/*"],
-      "@main/*": ["./slices/main/assets/*"]
+      "@main/*": ["./slices/main/assets/*"],
+      "@admin/*": ["./slices/admin/assets/*"]
     }
   }
 }

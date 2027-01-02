@@ -3,14 +3,8 @@
 
 module Main
   module Views
-    class Context < Hanami::View::Context
+    class Context < Decafsucks::Views::Context
       include Deps[find_current_user: "auth.current_user"]
-
-      # The tile source for maps: a Leaflet URL template and credit line (shown as HTML).
-      MAP_TILES = {
-        url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      }.freeze
 
       def signed_in?
         !current_user.nil?
@@ -18,6 +12,11 @@ module Main
 
       def current_user
         find_current_user.call(request.env)
+      end
+
+      # Returns true if the signed-in user can use the admin area (see the `admin` slice).
+      def admin?
+        signed_in? && current_user.admin
       end
 
       # Returns true if the user is the signed-in user.
@@ -28,8 +27,6 @@ module Main
       def rodauth
         request.env["rodauth"]
       end
-
-      def map_tiles = MAP_TILES
     end
   end
 end

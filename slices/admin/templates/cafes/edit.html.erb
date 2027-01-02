@@ -1,0 +1,40 @@
+<% content_for :title, "Edit #{cafe.name}" %>
+
+<h1>Edit <%= cafe.name %></h1>
+
+<%= render "shared/base_errors", messages: errors.base %>
+<% if duplicate %>
+  <p role="alert" data-testid="duplicate-error">Another cafe, <a href="<%= routes.path(:admin_cafe, id: duplicate.id) %>"><%= duplicate.name %></a>, has a similar name at the same point.</p>
+<% end %>
+
+<%= form_for(routes.path(:admin_cafe, id: cafe.id), method: :patch, values:) do |f| %>
+  <div class="field" data-testid="name-field">
+    <%= f.label "name" %>
+    <%= f.text_field "name", autocomplete: "off" %>
+    <%= render "shared/field_errors", messages: errors.on(:name) %>
+  </div>
+
+  <div class="field" data-testid="address-field">
+    <%= f.label "address" %>
+    <%= f.text_field "address", autocomplete: "off" %>
+    <%= render "shared/field_errors", messages: errors.on(:address) %>
+  </div>
+
+  <div class="field" data-testid="lat-field">
+    <%= f.label "Latitude", for: "lat" %>
+    <%= f.text_field "lat", autocomplete: "off" %>
+    <%= render "shared/field_errors", messages: errors.on(:lat) %>
+  </div>
+
+  <div class="field" data-testid="lng-field">
+    <%= f.label "Longitude", for: "lng" %>
+    <%= f.text_field "lng", autocomplete: "off" %>
+    <%= render "shared/field_errors", messages: errors.on(:lng) %>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit "Save changes" %>
+  </div>
+<% end %>
+
+<p><a href="<%= routes.path(:admin_cafe, id: cafe.id) %>">Back to <%= cafe.name %></a></p>

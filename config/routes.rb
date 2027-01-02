@@ -22,5 +22,11 @@ module Decafsucks
       resources :users, only: %i[show]
       resource :account, only: %i[show]
     end
+
+    slice :admin, at: "/admin" do
+      root to: "home.show"
+
+      resources :cafes, only: %i[index show edit update]
+    end
   end
 end

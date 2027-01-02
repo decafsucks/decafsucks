@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%# A page can set its title with `content_for(:title)`. %>
+    <title><%= content_for(:title) ? "#{content_for(:title)} · Decaf Sucks Admin" : "Decaf Sucks Admin" %></title>
+    <%= stylesheet_tag "app" %>
+  </head>
+  <body>
+    <header class="site-header site-header-admin">
+      <div class="site-header-inner">
+        <p class="site-name"><a href="<%= routes.path(:admin_cafes) %>">Decaf Sucks <span class="site-badge">Admin</span></a></p>
+
+        <nav aria-label="Admin" class="site-nav">
+          <ul>
+            <li><a href="<%= routes.path(:admin_cafes) %>">Cafes</a></li>
+            <li class="account-menu">
+              <details data-defo-account-menu="{}">
+                <summary>Account</summary>
+                <div class="account-menu-panel">
+                  <p>Signed in as <strong><%= current_user.name %></strong></p>
+                  <ul>
+                    <li>
+                      <form method="post" action="<%= rodauth.logout_path %>" class="rodauth">
+                        <%== rodauth.csrf_tag(rodauth.logout_path) %>
+                        <button type="submit">Sign out</button>
+                      </form>
+                    </li>
+                  </ul>
+                  <p class="account-menu-switch"><a href="<%= routes.path(:root) %>">Public site ↗</a></p>
+                </div>
+              </details>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <div class="page">
+      <% if flash[:alert] %>
+        <div class="flash flash-alert">
+          <p><%= flash[:alert] %></p>
+        </div>
+      <% end %>
+      <% if flash[:notice] %>
+        <div class="flash flash-notice">
+          <p><%= flash[:notice] %></p>
+        </div>
+      <% end %>
+
+      <main>
+        <%= yield %>
+      </main>
+    </div>
+    <%= javascript_tag "app" %>
+  </body>
+</html>

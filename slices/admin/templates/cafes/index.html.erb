@@ -1,0 +1,40 @@
+<% content_for :title, "Cafes" %>
+
+<h1>Cafes</h1>
+
+<form action="<%= routes.path(:admin_cafes) %>" method="get" role="search" class="search-form">
+  <div class="field">
+    <label for="search">Name contains</label>
+    <input type="search" id="search" name="search" value="<%= search %>">
+  </div>
+  <button type="submit">Search</button>
+</form>
+
+<% if cafes.any? %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Address</th>
+        <th scope="col">Entries</th>
+        <th scope="col">State</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% cafes.each do |cafe| %>
+        <tr data-testid="cafe-row">
+          <td><a href="<%= routes.path(:admin_cafe, id: cafe.id) %>"><%= cafe.name %></a></td>
+          <td><%= cafe.address %></td>
+          <td><%= cafe.entry_count_text %></td>
+          <td><%= cafe.state_text %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%= render "shared/page_links", list: cafes, route: :admin_cafes, params: {search:}, noun: "cafes" %>
+<% elsif cafes.current_page == 1 %>
+  <p><%= search ? "No cafe names contain “#{search}”." : "No cafes yet." %></p>
+<% else %>
+  <p>There are no cafes on this page. <a href="<%= routes.path(:admin_cafes, search:) %>">See the newest cafes</a>.</p>
+<% end %>

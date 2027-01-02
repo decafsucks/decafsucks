@@ -92,6 +92,7 @@ RSpec.describe "Entries / Changing and deleting an entry", :web, :db do
 
   it "asks a visitor who is not signed in to sign in" do
     entry = factory[:entry, user_id: jane[:id], cafe_id: cafe.id]
+    open_account_menu
     click_on "Sign out"
 
     visit "/entries/#{entry.id}/edit"

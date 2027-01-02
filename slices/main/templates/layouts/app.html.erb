@@ -25,22 +25,31 @@
             <li><a href="<%= routes.path(:cafes) %>">Find a cafe</a></li>
             <li><a href="<%= routes.path(:new_entry) %>">Log a cafe</a></li>
             <% if signed_in? %>
-              <li><a href="<%= routes.path(:account) %>">Your account</a></li>
-              <li>
-                <form method="post" action="<%= rodauth.logout_path %>" class="rodauth">
-                  <%== rodauth.csrf_tag(rodauth.logout_path) %>
-                  <button type="submit">Sign out</button>
-                </form>
+              <li class="account-menu">
+                <details data-defo-account-menu="{}">
+                  <summary>Account</summary>
+                  <div class="account-menu-panel">
+                    <p>Signed in as <strong><%= current_user.name %></strong></p>
+                    <ul>
+                      <li><a href="<%= routes.path(:account) %>">Your account</a></li>
+                      <li>
+                        <form method="post" action="<%= rodauth.logout_path %>" class="rodauth">
+                          <%== rodauth.csrf_tag(rodauth.logout_path) %>
+                          <button type="submit">Sign out</button>
+                        </form>
+                      </li>
+                    </ul>
+                    <% if admin? %>
+                      <p class="account-menu-switch"><a href="<%= routes.path(:admin_root) %>">Admin area ↗</a></p>
+                    <% end %>
+                  </div>
+                </details>
               </li>
             <% else %>
-              <li><a href="<%= rodauth.login_path %>">Sign in</a></li>
+              <li class="account-menu"><a href="<%= rodauth.login_path %>">Sign in</a></li>
             <% end %>
           </ul>
         </nav>
-
-        <% if signed_in? %>
-          <p class="site-user">Signed in as <%= current_user.name %></p>
-        <% end %>
       </div>
     </header>
 

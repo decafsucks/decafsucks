@@ -9,7 +9,7 @@ module Main
         end
 
         def handle(request, response)
-          return handle_not_found(request, response, nil) unless request.params.valid?
+          halt_error(400, response:) unless request.params.valid?
 
           response.render(view, number: request.params[:page] || 1)
         end

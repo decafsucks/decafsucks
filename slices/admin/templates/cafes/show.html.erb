@@ -1,0 +1,41 @@
+<% content_for :title, cafe.name %>
+
+<h1><%= cafe.name %> <span class="state-label<%= " state-label-closed" if cafe.closed? %>" data-testid="cafe-state"><%= cafe.state_text %></span></h1>
+
+<div class="action-row" data-testid="cafe-actions">
+  <a href="<%= routes.path(:edit_admin_cafe, id: cafe.id) %>" class="button button-secondary">Edit</a>
+  <a href="<%= routes.path(:cafe, id: cafe.id) %>">See the public page</a>
+</div>
+
+<section>
+  <h2>Details</h2>
+  <dl class="detail-list">
+    <div>
+      <dt>Address</dt>
+      <dd data-testid="cafe-address"><%= cafe.address %></dd>
+    </div>
+    <div>
+      <dt>Point</dt>
+      <dd data-testid="cafe-point"><%= cafe.point_text %></dd>
+    </div>
+  </dl>
+  <%= scope(:map, pins: [cafe.map_pin]).render("shared/map") %>
+</section>
+
+<section>
+  <h2>Entries</h2>
+  <% if entries.empty? %>
+    <p>No entries yet.</p>
+  <% else %>
+    <ul class="item-list">
+      <% entries.each do |entry| %>
+        <li>
+          <article data-testid="entry">
+            <p data-testid="entry-note"><%= entry.excerpt || "No note." %></p>
+            <p class="meta">By <%= entry.user.name %> · <%= render "entries/details", entry: %></p>
+          </article>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

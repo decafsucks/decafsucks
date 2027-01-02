@@ -6,8 +6,9 @@
  * A plain, temporary look for the whole app, until the real design arrives.
  *
  * All of it is in this file. Element styles in `base` do most of the work, so templates stay plain
- * HTML. The classes in `components` are the few hooks that templates need. To replace this look,
- * delete both layers and the classes listed in `components` from the templates.
+ * HTML. The classes in `components` are the few hooks that templates need. `base` also has one
+ * class, `.button`, because it shares the button styles. To replace this look, delete both layers,
+ * and delete `.button` and the classes listed in `components` from the templates.
  */
 
 /*
@@ -114,22 +115,27 @@
     @apply w-fit cursor-pointer text-orange-900 underline decoration-orange-900/40 underline-offset-2;
   }
 
-  /* Buttons. The primary style is the default; see `.button-secondary` and `.button-danger`. */
+  /*
+   * Buttons, and links with the `.button` class. The primary style is the default; see
+   * `.button-secondary` and `.button-danger`.
+   */
   button,
   [type="submit"],
-  [type="button"] {
-    @apply inline-block cursor-pointer rounded border border-stone-800 bg-stone-800 px-4 py-2 font-medium text-white;
+  [type="button"],
+  .button {
+    @apply inline-block cursor-pointer rounded border border-stone-800 bg-stone-800 px-4 py-2 font-medium text-white no-underline;
   }
 
   button:hover,
   [type="submit"]:hover,
-  [type="button"]:hover {
+  [type="button"]:hover,
+  .button:hover {
     @apply border-stone-950 bg-stone-950;
   }
 }
 
 @layer components {
-  /* The site header: the name, the main nav, and who is signed in. */
+  /* The site header: the name, and the main nav with the account menu at its end. */
   .site-header {
     @apply border-b border-stone-300 bg-white;
   }
@@ -142,12 +148,18 @@
     @apply text-xl font-bold;
   }
 
+  /* A flex row, so that a `.site-badge` is centered on the height of the name. */
   .site-name a {
-    @apply text-stone-900 no-underline;
+    @apply inline-flex items-center gap-2 text-stone-900 no-underline;
+  }
+
+  /* The nav fills the rest of its row, so that the account menu can sit at the right end. */
+  .site-nav {
+    @apply grow;
   }
 
   .site-nav ul {
-    @apply flex flex-wrap items-center gap-x-4 gap-y-1;
+    @apply flex w-full flex-wrap items-center gap-x-4 gap-y-1;
   }
 
   /* "Sign out" is a form button. Make it look like the nav's links. */
@@ -164,8 +176,122 @@
     @apply mt-0;
   }
 
-  .site-user {
-    @apply w-full text-sm text-stone-600;
+  /*
+   * The last item of the nav, at its right end. For a signed in user, it is a `details` menu with
+   * their name, a link to their account, and "Sign out". For an admin, it also has a link to the
+   * other side of the app, in a `.account-menu-switch` section at the bottom. It opens below the
+   * nav. `app/assets/js/views/account-menu.ts` opens it on hover.
+   *
+   * The panel's text is right aligned, so that it lines up with "Account" above it.
+   */
+  .account-menu {
+    @apply relative ml-auto;
+  }
+
+  /*
+   * "Account" has padding and a border, with negative margins so that they do not move it. While
+   * the menu is open, the border and background show, and "Account" becomes a tab on top of the
+   * panel. The tab covers the panel's top border under it, so the two join into one shape.
+   */
+  .account-menu summary {
+    @apply relative z-20 -mx-2 -my-1 list-none rounded-t border border-b-0 border-transparent px-2 py-1;
+  }
+
+  /* The arrow is an inline block, so that the underline of "Account" does not go under it. */
+  .account-menu summary::after {
+    content: "▾";
+    @apply ml-1 inline-block;
+  }
+
+  .account-menu details[open] > summary {
+    @apply border-stone-300 bg-white pb-[calc(0.25rem+1px)];
+  }
+
+  /*
+   * The panel starts 1 pixel above the bottom of the tab, so the tab covers the panel's top border.
+   * The bottom of the tab is 0.25rem below this item, because of the tab's negative margin. The
+   * panel's right edge lines up with the tab's right edge, 0.5rem past this item. The panel has no
+   * top margin. The `details > * + *` spacing rule would otherwise move it down from the tab.
+   */
+  .account-menu-panel {
+    @apply absolute -right-2 top-[calc(100%+0.25rem-1px)] z-10 mt-0 w-max min-w-[14rem] max-w-xs rounded rounded-tr-none border border-stone-300 bg-white p-3 text-right text-sm shadow-lg;
+  }
+
+  .account-menu-panel > * + * {
+    @apply mt-3;
+  }
+
+  .account-menu-panel p {
+    @apply text-stone-600;
+  }
+
+  .account-menu-panel ul {
+    @apply flex-col items-end gap-2;
+  }
+
+  .account-menu-switch {
+    @apply border-t border-stone-200 pt-3;
+  }
+
+  /* The admin area's header. It is dark, so an admin can see at once that this is not the public site. */
+  .site-header-admin {
+    @apply border-stone-900 bg-stone-900;
+  }
+
+  .site-header-admin .site-name a {
+    @apply text-white;
+  }
+
+  .site-header-admin .site-nav a,
+  .site-header-admin .site-nav button,
+  .site-header-admin .account-menu summary {
+    @apply text-orange-200 decoration-orange-200/50;
+  }
+
+  .site-header-admin .site-nav button:hover {
+    @apply decoration-orange-200;
+  }
+
+  .site-header-admin .account-menu-panel,
+  .site-header-admin .account-menu details[open] > summary {
+    @apply border-stone-700 bg-stone-800;
+  }
+
+  .site-header-admin .account-menu-panel p {
+    @apply text-stone-300;
+  }
+
+  .site-header-admin .account-menu-switch {
+    @apply border-stone-700;
+  }
+
+  /*
+   * The link to the other side of the app, in the same style as the "Admin" badge. This rule comes
+   * after the admin header's link colors, so that it wins over them.
+   */
+  .site-nav .account-menu-switch a {
+    @apply inline-block rounded bg-orange-200 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-stone-900 no-underline;
+  }
+
+  .site-nav .account-menu-switch a:hover {
+    @apply bg-orange-300;
+  }
+
+  /*
+   * The "Admin" label beside the site name in the admin area's header. It is smaller than the nav's
+   * text, so that it looks like a label and not like a nav item.
+   */
+  .site-badge {
+    @apply rounded bg-orange-200 px-1.5 py-1 text-[0.625rem] font-semibold uppercase leading-none tracking-wide text-stone-900;
+  }
+
+  /* A record's state beside its name, such as "Open" beside a cafe's name in the admin area. */
+  .state-label {
+    @apply ml-1 rounded bg-green-100 px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-green-900;
+  }
+
+  .state-label-closed {
+    @apply bg-red-100 text-red-900;
   }
 
   .page {
@@ -378,8 +504,43 @@
     @apply mt-8 max-w-lg border-t border-stone-300 pt-6;
   }
 
+  /* A table of records, such as the cafes in the admin area, with a line between rows. */
+  .data-table {
+    @apply w-full text-left;
+  }
+
+  .data-table th,
+  .data-table td {
+    @apply border-b border-stone-300 py-2 pr-4 align-top;
+  }
+
+  .data-table th {
+    @apply font-semibold;
+  }
+
+  /*
+   * Facts about a record as terms and their values, such as a cafe's address in the admin area. Each
+   * `div` holds one term and its value. On a wide screen, the term sits to the left of its value.
+   */
+  .detail-list > div {
+    @apply grid gap-x-4 border-t border-stone-300 py-2 sm:grid-cols-[8rem_1fr];
+  }
+
+  .detail-list > div:last-child {
+    @apply border-b;
+  }
+
+  .detail-list dt {
+    @apply font-medium text-stone-600;
+  }
+
   /* Short facts in one line, such as a cafe's totals. */
   .inline-list {
     @apply flex flex-wrap gap-x-4 gap-y-1;
+  }
+
+  /* A page's actions in one line, such as "Edit" on an admin cafe page. */
+  .action-row {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-2;
   }
 }

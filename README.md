@@ -35,6 +35,15 @@ bin/dev
 
 Open [localhost:2300](http://localhost:2300) to see the app, and [localhost:8025](http://localhost:8025) to inspect emails.
 
+## Admin area
+
+The admin area is at [localhost:2300/admin](http://localhost:2300/admin). Only admins can use it. No screen makes a user an admin. To make one, open the console with `bundle exec hanami console`, then run this with the user's email:
+
+```ruby
+accounts = app["relations.accounts"].where(email: "jane@example.com").select(:id)
+app["relations.users"].where(account_id: accounts.dataset).update(admin: true)
+```
+
 ## Specs
 
 Compile the assets first, because the browser specs load them:

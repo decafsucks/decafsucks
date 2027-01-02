@@ -1,5 +1,5 @@
 import type { ViewFn } from "@icelab/defo";
-import { MOVE_EVENT, type MoveDetail } from "./map";
+import { MOVE_EVENT, type MoveDetail } from "@app/js/views/map";
 import { canFindPosition, findPosition } from "./use-location";
 
 // Wait this long after the last key press before a lookup.

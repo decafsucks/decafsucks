@@ -24,6 +24,9 @@ module Decafsucks
         end
       end
 
+      # Gives `per_page`, `page` and `pager`. A repo sets the page size each time.
+      use :pagination
+
       # Restricts to cafes within the given distance of a point, nearest first.
       #
       # A bounding box on the plain lat and lng columns cuts down the rows first, then the haversine
