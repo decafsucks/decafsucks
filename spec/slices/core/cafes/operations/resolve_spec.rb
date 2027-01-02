@@ -37,6 +37,29 @@ RSpec.describe Core::Cafes::Operations::Resolve, :db do
     expect(resolved.cafe.id).to eq existing.id
   end
 
+  describe "a closed cafe with a similar name" do
+    # The unique index covers only open cafes, so the new cafe can have the closed cafe's point.
+    it "creates a new cafe at the closed cafe's point" do
+      closed = factory[:cafe, name: "Seven Seeds", lat:, lng:, closed_at: Time.now]
+
+      resolved = resolve.call(name: "Seven Seeds", **location).value!
+
+      expect(resolved.cafe).to have_attributes(lat: closed.lat, lng: closed.lng)
+      expect(resolved.cafe.id).not_to eq closed.id
+      expect(cafes.count).to eq 2
+    end
+
+    it "returns a further open cafe" do
+      factory[:cafe, name: "Seven Seeds", lat:, lng:, closed_at: Time.now]
+      open = factory[:cafe, name: "Seven Seed", lat: lat + 0.002, lng:]
+
+      resolved = resolve.call(name: "Seven Seeds", **location).value!
+
+      expect(resolved.cafe.id).to eq open.id
+      expect(resolved.already_listed).to be true
+    end
+  end
+
   it "waits for another transaction creating a cafe with the same phonetic key", :truncation do
     db = Core::Slice["db.gateway"].connection
     existing = nil

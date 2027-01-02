@@ -1,0 +1,9 @@
+<%#
+  A short label for a cafe's state, "Open" or "Closed". For a closed cafe, the day it closed shows
+  as a tooltip. Screen readers read the hidden day.
+-%>
+<% if cafe.closed? -%>
+  <span class="state-label state-label-closed" title="<%= cafe.state_text %>" data-testid="cafe-state">Closed<span class="sr-only"> <%= cafe.closed_on_text %></span></span>
+<%- else -%>
+  <span class="state-label" data-testid="cafe-state">Open</span>
+<%- end -%>

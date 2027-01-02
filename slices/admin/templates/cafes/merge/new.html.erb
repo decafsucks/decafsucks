@@ -1,0 +1,38 @@
+<% content_for :title, "Merge cafes" %>
+
+<h1>Merge these cafes?</h1>
+
+<div class="card-pair">
+  <div class="card" data-testid="kept-cafe">
+    <h2>Keep</h2>
+    <p class="card-title"><a href="<%= routes.path(:admin_cafe, id: into_cafe.id) %>"><%= into_cafe.name %></a> <%= render "cafes/state_label", cafe: into_cafe %></p>
+    <p class="meta"><%= into_cafe.address %></p>
+    <p class="meta"><%= into_cafe.entry_count_text %></p>
+  </div>
+
+  <div class="card-pair-middle">
+    <span class="card-pair-arrow" aria-hidden="true">←</span>
+    <a href="<%= routes.path(:new_admin_cafe_merge, cafe_id: into_cafe.id, into_cafe_id: cafe.id) %>">Swap</a>
+  </div>
+
+  <div class="card" data-testid="merged-cafe">
+    <h2>Merge in</h2>
+    <p class="card-title"><a href="<%= routes.path(:admin_cafe, id: cafe.id) %>"><%= cafe.name %></a> <%= render "cafes/state_label", cafe: %></p>
+    <p class="meta"><%= cafe.address %></p>
+    <p class="meta"><%= cafe.entry_count_text %></p>
+  </div>
+</div>
+
+<ul class="bullet-list">
+  <li>The entries and reckons of the merged cafe move to the kept cafe.</li>
+  <li>When a person has a reckon on both cafes, their reckon on the kept cafe is kept.</li>
+  <li>The merged cafe is deleted. The kept cafe does not change.</li>
+</ul>
+
+<%= form_for(routes.path(:admin_cafe_merge, cafe_id: cafe.id), method: :post) do |f| %>
+  <%= f.hidden_field "into_cafe_id", value: into_cafe.id %>
+  <div class="form-actions button-row">
+    <%= f.submit "Merge cafes", class: "button-danger" %>
+    <a href="<%= routes.path(:admin_cafe, id: into_cafe.id) %>">Cancel</a>
+  </div>
+<% end %>

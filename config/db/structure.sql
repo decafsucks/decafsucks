@@ -383,7 +383,7 @@ CREATE UNIQUE INDEX accounts_email_index ON public.accounts USING btree (email) 
 -- Name: cafes_name_dmetaphone_lat_lng_unique; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX cafes_name_dmetaphone_lat_lng_unique ON public.cafes USING btree (name_dmetaphone, round(lat, 4), round(lng, 4));
+CREATE UNIQUE INDEX cafes_name_dmetaphone_lat_lng_unique ON public.cafes USING btree (name_dmetaphone, round(lat, 4), round(lng, 4)) WHERE (closed_at IS NULL);
 
 
 --

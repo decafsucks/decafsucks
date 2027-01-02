@@ -4,7 +4,7 @@
 
 <%= render "shared/base_errors", messages: errors.base %>
 <% if duplicate %>
-  <p role="alert" data-testid="duplicate-error">Another cafe, <a href="<%= routes.path(:admin_cafe, id: duplicate.id) %>"><%= duplicate.name %></a>, has a similar name at the same point.</p>
+  <p role="alert" data-testid="duplicate-error">Another cafe (<a href="<%= routes.path(:admin_cafe, id: duplicate.id) %>"><%= duplicate.name %></a>) has a similar name at the same point. <a href="<%= routes.path(:new_admin_cafe_merge, cafe_id: cafe.id, into_cafe_id: duplicate.id) %>">Merge the two cafes</a>.</p>
 <% end %>
 
 <%= form_for(routes.path(:admin_cafe, id: cafe.id), method: :patch, values:) do |f| %>

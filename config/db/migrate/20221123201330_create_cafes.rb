@@ -16,6 +16,7 @@ ROM::SQL.migration do
     run <<~SQL
       CREATE UNIQUE INDEX cafes_name_dmetaphone_lat_lng_unique
       ON cafes (name_dmetaphone, round(lat, 4), round(lng, 4))
+      WHERE closed_at IS NULL
     SQL
   end
 

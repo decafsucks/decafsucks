@@ -50,10 +50,4 @@ RSpec.describe Core::Cafes::FindMatches, :db do
 
     expect(find_matches.call(name: "Seven Seeds", location: location(area: area)).length).to eq 5
   end
-
-  it "includes closed cafes" do
-    factory[:cafe, name: "Seven Seeds", lat:, lng:, closed_at: Time.now]
-
-    expect(find_matches.call(name: "Seven Seeds", location: location(area: area)).length).to eq 1
-  end
 end

@@ -88,7 +88,7 @@ RSpec.describe "Entries / Location panel for a new cafe", :web, :db, :container_
       expect(map_props).not_to have_key("bounds")
     end
 
-    it "lists similar cafes in the area, each with a button to choose it" do
+    it "lists open cafes with a similar name in the area, each with a button to choose it" do
       open_cafe = factory[:cafe, name: "Seven Seeds", address: "114 Berkeley St", lat: -37.8017, lng: 144.9627]
       factory[:cafe, name: "Seven Seeds", address: "1 Old St", lat: -37.8030, lng: 144.9627, closed_at: Time.now]
       factory[:cafe, name: "Proud Mary", lat: -37.8017, lng: 144.9627]
@@ -97,11 +97,9 @@ RSpec.describe "Entries / Location panel for a new cafe", :web, :db, :container_
 
       within(:test_id, "similar-cafes") do
         items = all(:test_id, "similar-cafe")
-        expect(items.map { _1.find(:test_id, "similar-cafe-name").text }).to eq ["Seven Seeds, 114 Berkeley St", "Seven Seeds, 1 Old St"]
+        expect(items.map { _1.find(:test_id, "similar-cafe-name").text }).to eq ["Seven Seeds, 114 Berkeley St"]
         expect(page).to have_no_link
         expect(items[0].find_button("Choose this cafe")["data-entry-path"]).to eq "/cafes/#{open_cafe.id}/entries"
-        expect(items[1]).to have_content("(closed)")
-        expect(items[1]).to have_no_button("Choose this cafe")
       end
     end
 

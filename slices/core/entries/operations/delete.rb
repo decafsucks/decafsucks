@@ -14,15 +14,20 @@ module Core
         # @return [Success(entry)] the deleted entry
         # @raise [ROM::TupleCountMismatchError] for an unknown entry, or one the user did not write
         def call(entry_id:, user_id:)
-          entry = entry_repo.get_authored(entry_id, user_id)
-          cafe_id = entry.cafe_id
+          # This raises for an entry that the user did not write.
+          entry_repo.get_authored(entry_id, user_id)
 
           transaction do
+            # When {Cafes::Operations::Merge} moves the entry at the same time, this lock waits for
+            # the merge. Then the entry has its new cafe.
+            entry = entry_repo.get_locked(entry_id)
+            cafe_id = entry.cafe_id
+
             entry_repo.delete(entry.id)
             reckon_repo.clear(user_id:, cafe_id:) unless entry_repo.any?(user_id:, cafe_id:)
-          end
 
-          entry
+            entry
+          end
         end
       end
     end

@@ -11,26 +11,24 @@ module Core
       # different, because two real cafes with similar names can be near each other, such as two
       # branches of one chain.
       #
-      # The update fails only when another cafe has a similar name at the same point. The cafes
-      # table has a unique index for this rule. It rounds each point to 4 decimal places, which is
-      # about 10 meters.
+      # The update of an open cafe fails when another open cafe has a similar name at the same
+      # point. The `cafes_name_dmetaphone_lat_lng_unique` index has this rule. It rounds each point
+      # to 4 decimal places, which is about 10 meters.
       class Update < Core::Operation
         include Deps["cafes.contract", "repos.cafe_repo"]
 
-        # This takes the same advisory lock on the phonetic key as {Resolve}, and then looks for
-        # another cafe with that key at the same rounded point. No other request can add such a cafe
-        # between the lookup and the update, so the unique index is only a backstop. The duplicate
-        # failure has the other cafe.
-        #
         # @return [Success(cafe), Failure[:invalid, Hash], Failure[:duplicate, cafe]]
-        # @raise [ROM::TupleCountMismatchError] for an unknown cafe
+        # @raise [ROM::TupleCountMismatchError] for an unknown cafe, when the input is valid
         def call(input, cafe_id:)
-          cafe = cafe_repo.get(cafe_id)
           attrs = step validate(contract, input)
 
           transaction do
+            # This lock stops {Reopen} from opening the cafe until the update ends.
+            cafe = cafe_repo.get_locked(cafe_id)
+            # This lock is only for the new name's phonetic key (see {Resolve}). Another request for
+            # the same key waits until the update ends.
             cafe_repo.lock_name(attrs[:name])
-            step not_taken(attrs, cafe_id: cafe.id)
+            step ensure_not_taken(cafe, attrs)
 
             cafe_repo.update(cafe.id, attrs)
           end
@@ -38,9 +36,12 @@ module Core
 
         private
 
-        # Another cafe with the same phonetic key at the same rounded point takes that point.
-        def not_taken(attrs, cafe_id:)
-          other = cafe_repo.find_by_dmetaphone_at(name: attrs[:name], lat: attrs[:lat], lng: attrs[:lng], except_id: cafe_id)
+        # Fails when the cafe is open, and another open cafe has the same phonetic key at the same
+        # rounded point.
+        def ensure_not_taken(cafe, attrs)
+          return Success() if cafe.closed_at
+
+          other = cafe_repo.find_by_dmetaphone_at(name: attrs[:name], lat: attrs[:lat], lng: attrs[:lng], except_id: cafe.id)
 
           other ? Failure[:duplicate, other] : Success()
         end

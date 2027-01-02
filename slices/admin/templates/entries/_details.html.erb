@@ -1,2 +1,2 @@
 <%# An entry's date, linked to the entry's public page. %>
-<%= entry.date_label %> <a href="<%= routes.path(:entry, id: entry.id) %>"><time datetime="<%= entry.date.iso8601 %>"><%= entry.date_text %></time></a>
+<%= entry.date_label %> <a href="<%= routes.path(:entry, id: entry.id) %>" target="_blank" rel="noopener"><time datetime="<%= entry.date.iso8601 %>"><%= entry.date_text %></time><%= render "shared/new_tab_mark" %></a>

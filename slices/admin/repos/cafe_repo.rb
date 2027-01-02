@@ -14,6 +14,14 @@ module Admin
         cafes.by_pk(id).one!
       end
 
+      # Returns the cafe, with its `entry_count`.
+      #
+      # @return [Admin::Structs::Cafe]
+      # @raise [ROM::TupleCountMismatchError] for an unknown cafe
+      def get_with_entry_count(id)
+        with_entry_count(cafes.by_pk(id)).one!
+      end
+
       # Returns one page of cafes, newest first. Each cafe has an `entry_count`. With
       # `name_contains`, it returns only the cafes whose name contains that text, in any case.
       #

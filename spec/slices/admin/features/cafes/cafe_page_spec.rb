@@ -19,9 +19,9 @@ RSpec.describe "Admin / Cafe page", :web, :db do
     expect(page).to have_css("h1", text: "Group Seven")
     within("h1") { expect(find(:test_id, "cafe-state")).to have_text("Open", exact: true) }
     within(:test_id, "cafe-actions") do
-      expect(all("a").map(&:text)).to eq ["Edit", "See the public page"]
+      expect(all("a").map(&:text)).to eq ["Edit", "See the public page (opens in a new tab)", "Close this cafe"]
       expect(page).to have_link("Edit", href: "/admin/cafes/#{cafe.id}/edit")
-      expect(page).to have_link("See the public page", href: "/cafes/#{cafe.id}")
+      expect(page).to have_link("See the public page", href: "/cafes/#{cafe.id}", target: "_blank")
     end
     expect(find(:test_id, "cafe-address")).to have_text("1 Smith St", exact: true)
     expect(find(:test_id, "cafe-point")).to have_text("-37.8136, 144.9631", exact: true)
@@ -36,7 +36,10 @@ RSpec.describe "Admin / Cafe page", :web, :db do
 
     visit "/admin/cafes/#{cafe.id}"
 
-    within("h1") { expect(find(:test_id, "cafe-state")).to have_text("Closed 2 March 2026", exact: true) }
+    within("h1") do
+      expect(find(:test_id, "cafe-state")).to have_text("Closed 2 March 2026", exact: true)
+      expect(find(:test_id, "cafe-state")["title"]).to eq "Closed 2 March 2026"
+    end
   end
 
   specify "The page lists all the cafe's entries, newest first" do
@@ -52,10 +55,23 @@ RSpec.describe "Admin / Cafe page", :web, :db do
 
     entries = all(:test_id, "entry")
     expect(entries.map { _1.text.split.join(" ") }).to eq [
-      "No note. By Sam Crema · Visited 3 March 2024",
-      "A long note. Very good coffee. Very good coffee. Very good… By Jane Bean · Logged 1 February 2024",
-      "Older visit By Jane Bean · Visited 15 January 2024"
+      "No note. By Sam Crema · Visited 3 March 2024 (opens in a new tab)",
+      "A long note. Very good coffee. Very good coffee. Very good… By Jane Bean · Logged 1 February 2024 (opens in a new tab)",
+      "Older visit By Jane Bean · Visited 15 January 2024 (opens in a new tab)"
     ]
+  end
+
+  # `spec/slices/core/cafes/find_duplicates_spec.rb` covers the duplicate rule itself.
+  specify "The page lists possible duplicates" do
+    cafe = factory[:cafe, name: "Seven Seeds", lat:, lng:]
+    duplicate = factory[:cafe, name: "Seven Seed", address: "Nearby", lat: lat + 0.001, lng:, closed_at: Time.new(2026, 3, 2, 9)]
+
+    visit "/admin/cafes/#{cafe.id}"
+
+    expect(all(:test_id, "duplicate").map { _1.text.split.join(" ") }).to eq [
+      "Seven Seed Nearby Closed 2 March 2026 Merge Seven Seed (Nearby) into this cafe"
+    ]
+    expect(page).to have_link("Seven Seed", exact: true, href: "/admin/cafes/#{duplicate.id}")
   end
 
   specify "A cafe with no entries says so" do

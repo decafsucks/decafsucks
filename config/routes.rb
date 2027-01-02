@@ -26,7 +26,11 @@ module Decafsucks
     slice :admin, at: "/admin" do
       root to: "home.show"
 
-      resources :cafes, only: %i[index show edit update]
+      resources :cafes, only: %i[index show edit update] do
+        resource :closure, only: %i[new create destroy]
+        resource :merge, only: %i[new create]
+        resource :deletion, only: %i[new create]
+      end
     end
   end
 end

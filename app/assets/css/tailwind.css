@@ -287,11 +287,11 @@
 
   /* A record's state beside its name, such as "Open" beside a cafe's name in the admin area. */
   .state-label {
-    @apply ml-1 rounded bg-green-100 px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-green-900;
+    @apply ml-1 rounded bg-green-100 px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide whitespace-nowrap text-green-900;
   }
 
   .state-label-closed {
-    @apply bg-red-100 text-red-900;
+    @apply cursor-help bg-red-100 text-red-900;
   }
 
   .page {
@@ -306,7 +306,13 @@
   .flash,
   .errors,
   main p[role="alert"] {
-    @apply max-w-lg rounded border-l-4 px-4 py-3;
+    @apply rounded border-l-4 px-4 py-3;
+  }
+
+  /* A form's base errors are in the form, so they are as wide as the form. Other messages are as
+     wide as the page. */
+  .errors {
+    @apply max-w-lg;
   }
 
   .flash-notice {
@@ -396,9 +402,19 @@
     @apply border-red-800 bg-red-800;
   }
 
-  /* Leaflet needs a fixed height to draw a map. */
+  /* A form's button that looks like a link, such as "Reopen this cafe" in a row of links. */
+  .button-link {
+    @apply border-0 bg-transparent p-0 font-normal text-orange-900 underline decoration-orange-900/40 underline-offset-2;
+  }
+
+  .button-link:hover {
+    @apply bg-transparent decoration-orange-900;
+  }
+
+  /* Leaflet needs a fixed height to draw a map. Leaflet gives its layers a high z-index. `isolate`
+     keeps those layers inside the map, so they do not cover the account menu. */
   .map {
-    @apply h-72 w-full rounded border border-stone-300 sm:h-96;
+    @apply isolate h-72 w-full rounded border border-stone-300 sm:h-96;
   }
 
   /* The map, the address or the pin message, and the similar cafes, as one box. JavaScript fills it. */
@@ -433,6 +449,22 @@
 
   .item-list > li > * + *,
   .item-list > li > article > * + * {
+    @apply mt-1;
+  }
+
+  /*
+   * An item with its details on the left and a button at the far end of the line, such as a
+   * possible duplicate with its merge button. The details go in a `div`.
+   */
+  .item-list > li.item-with-action {
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2;
+  }
+
+  .item-list > li.item-with-action > * + * {
+    @apply mt-0;
+  }
+
+  .item-list > li.item-with-action > div > * + * {
     @apply mt-1;
   }
 
@@ -499,6 +531,60 @@
     @apply flex-1 justify-center whitespace-nowrap text-center;
   }
 
+  /*
+   * Two cards side by side on a wide screen, with an arrow between them, such as the two cafes on
+   * the merge confirm page. On a narrow screen, the cards stack, and the arrow turns to point up.
+   */
+  .card-pair {
+    @apply grid gap-3 sm:grid-cols-[1fr_auto_1fr];
+  }
+
+  /* The arrow, and a link such as "Swap". The link is under the arrow on a wide screen, and beside
+     it on a narrow screen. */
+  .card-pair-middle {
+    @apply flex items-center justify-center gap-2 text-sm sm:flex-col sm:gap-1;
+  }
+
+  .card-pair-arrow {
+    @apply rotate-90 text-2xl leading-none text-stone-500 sm:rotate-0;
+  }
+
+  /* A record in a box. Its `h2` is a small label above the record, such as "Keep". */
+  .card {
+    @apply rounded border border-stone-300 bg-white p-4;
+  }
+
+  /* A card on its own, such as on the close confirm page. It is as wide as a form. */
+  .card-single {
+    @apply max-w-lg;
+  }
+
+  .card > * + * {
+    @apply mt-1;
+  }
+
+  .card > h2 {
+    @apply text-xs font-semibold uppercase tracking-wide text-stone-600;
+  }
+
+  .card-title {
+    @apply text-lg font-semibold;
+  }
+
+  /* The icon after a link that opens in a new tab (see `shared/_new_tab_mark.html.erb`). */
+  .new-tab-mark {
+    @apply ml-1 inline-block h-[0.75em] w-[0.75em] align-[-0.05em] text-stone-400;
+  }
+
+  a:hover > .new-tab-mark {
+    @apply text-current;
+  }
+
+  /* A list with a bullet before each item. */
+  .bullet-list {
+    @apply list-disc space-y-1 pl-5;
+  }
+
   /* A form's main button, set apart from the fields above it by a line and more space. */
   form > .form-actions {
     @apply mt-8 max-w-lg border-t border-stone-300 pt-6;
@@ -539,8 +625,21 @@
     @apply flex flex-wrap gap-x-4 gap-y-1;
   }
 
-  /* A page's actions in one line, such as "Edit" on an admin cafe page. */
+  /*
+   * A page's actions in one line, such as "Edit" on an admin cafe page. The `.action-row-end` item
+   * goes to the far end of the line, away from the others. It is for an action with big effects,
+   * such as "Close this cafe". The items after it go to the far end with it.
+   */
   .action-row {
     @apply flex flex-wrap items-center gap-x-4 gap-y-2;
+  }
+
+  .action-row-end {
+    @apply ml-auto;
+  }
+
+  /* A form in the row holds one button. Remove the top margin that the rhythm rules give it. */
+  .action-row form > * + * {
+    @apply mt-0;
   }
 }
